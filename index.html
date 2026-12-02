@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青少年 BDI 貝克憂鬱量表 & 8週運動健康追蹤系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                50: '#f0fdfa',
+                                100: '#ccfbf1',
+                                200: '#99f6e4',
+                                400: '#2dd4bf',
+                                500: '#14b8a6',
+                                600: '#0d9488',
+                                700: '#0f766e',
+                            },
+                            warm: {
+                                50: '#fffbeb',
+                                100: '#fef3c7',
+                                200: '#fde68a',
+                                400: '#fbbf24',
+                                500: '#f59e0b',
+                                600: '#d97706',
+                            },
+                            mood: {
+                                normal: '#10b981',
+                                mild: '#f59e0b',
+                                moderate: '#f97316',
+                                severe: '#ef4444'
+                            }
+                        },
+                        fontFamily: {
+                            sans: ['Noto Sans TC', 'Quicksand', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fffbeb 100%);
+            min-height: 100vh;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .animate-bounce-subtle {
+            animation: bounceSubtle 2s infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounceSubtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
+            .shadow-xl, .shadow-md, .shadow-lg { box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-brand-200">
+
+    <!-- Toast Notification Message Box -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform transition-all duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 text-xl"></i>
+            <span id="toast-message" class="text-sm font-medium">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-4xl mx-auto px-4 py-6 md:py-10">
+
+        <!-- Top Header Navigation -->
+        <header class="mb-6 md:mb-8 text-center no-print">
+            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-md px-4 py-1.5 rounded-full shadow-sm border border-brand-100 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></span>
+                <span class="text-xs md:text-sm font-semibold text-brand-700">青少年情緒與 8 週運動健康追蹤系統</span>
+            </div>
+            <h1 class="text-2xl md:text-4xl font-black text-slate-800 tracking-tight flex items-center justify-center gap-3">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 via-teal-600 to-warm-600">
+                    貝克憂鬱量表 (BDI-II)
+                </span>
+                <span class="text-2xl md:text-3xl">🌱</span>
+            </h1>
+            <p class="text-xs md:text-base text-slate-500 mt-2 max-w-2xl mx-auto">
+                正常值保持日常生活活動｜輕到中度啟動 8 週運動處方｜中到重度專業轉介關懷
+            </p>
+        </header>
+
+        <!-- VIEW 1: Welcome & Test Phase Selection Screen -->
+        <section id="screen-welcome" class="bg-white/90 backdrop-blur-lg rounded-3xl p-6 md:p-10 shadow-xl border border-white/60 animate-fade-in">
+            
+            <!-- Saved Pre-Test Record & Active Exercise Reminder Banner -->
+            <div id="saved-pretest-banner" class="hidden mb-6 bg-gradient-to-r from-amber-50 via-warm-100/90 to-teal-50 border-2 border-warm-300 rounded-2xl p-4 md:p-5 space-y-3 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="bg-warm-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+                                <i class="fa-solid fa-clock-rotate-left mr-1"></i> 8 週運動與追蹤進行中
+                            </span>
+                            <span id="banner-elapsed-text" class="text-xs font-bold text-amber-900">距離前測已過 0 天</span>
+                            <span id="banner-checkin-badge" class="hidden bg-teal-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+                                運動打卡：0 / 24 次
+                            </span>
+                        </div>
+                        <p id="banner-summary-text" class="text-xs md:text-sm text-slate-700 font-medium">
+                            前測日期：2026/11/18｜前測得分：18 分（輕度憂鬱）｜預計 8 週後測日期：2027/01/13
+                        </p>
+                        <p id="banner-reminder-nudge" class="text-xs text-teal-800 font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-bell text-amber-500 animate-bounce"></i>
+                            <span>今日運動提醒：別忘了完成本週的運動目標並點擊下方「開啟運動打卡」紀錄喔！</span>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap flex-shrink-0">
+                        <button type="button" id="btn-banner-checkin" onclick="openSavedCheckinBoard()" class="hidden bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <span>開啟運動打卡</span>
+                        </button>
+                        <button type="button" onclick="quickSwitchToPostTest()" class="bg-warm-500 hover:bg-warm-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                            <span>進入 8 週後測</span>
+                        </button>
+                        <button type="button" onclick="clearSavedPretest()" class="bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold px-2.5 py-2.5 rounded-xl transition-colors cursor-pointer" title="清除前測與打卡紀錄">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-7 space-y-5">
+                    <div class="inline-block bg-warm-100 text-warm-700 text-xs px-3 py-1 rounded-full font-bold">
+                        <i class="fa-solid fa-shield-heart mr-1"></i> 100% 匿名與本機隱私安全
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-bold text-slate-800 leading-snug">
+                        請選擇本次施測階段（前測／8週後測）
+                    </h2>
+                    <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+                        系統將依據你的評估結果給予分級建議：<strong>正常值</strong>請保持現在的日常生活活動；<strong>輕度到中度</strong>建議執行 8 週運動處方（附<strong>運動打卡與自動提醒</strong>）並於 8 週後追蹤；<strong>中度到重度</strong>則會啟動專業輔導與醫療轉介提醒。
+                    </p>
+
+                    <!-- Phase Selector (Pre-test vs Post-test) -->
+                    <div class="space-y-2.5">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                            <i class="fa-solid fa-layer-group text-brand-600 mr-1"></i> 選擇本次施測階段
+                        </span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Pre-test Option -->
+                            <button type="button" id="phase-btn-pre" onclick="selectTestPhase('pre')"
+                                class="text-left p-4 rounded-2xl border-2 border-brand-500 bg-brand-50/90 shadow-sm transition-all cursor-pointer flex items-start gap-3">
+                                <div id="phase-radio-pre" class="w-5 h-5 rounded-full border-2 border-brand-600 bg-brand-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-check text-[10px]"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm md:text-base">
+                                        前測（初始評估）
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                        21 題 BDI-II 量表，依得分獲得分級建議、<strong>8 週運動打卡表</strong>與<strong>運動/後測提醒</strong>。
+                                    </p>
+                                </div>
+                            </button>
+
+                            <!-- Post-test Option -->
+                            <button type="button" id="phase-btn-post" onclick="selectTestPhase('post')"
+                                class="text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-warm-400 hover:bg-warm-50/40 transition-all cursor-pointer flex items-start gap-3">
+                                <div id="phase-radio-post" class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm md:text-base flex items-center gap-1.5 flex-wrap">
+                                        <span>後測（運動 8 週後）</span>
+                                        <span class="text-[10px] bg-warm-100 text-warm-700 px-1.5 py-0.5 rounded font-bold">+溫度計/壓力</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                        完成 8 週運動後填寫：21 題量表＋<strong>心情溫度計</strong>＋<strong>運動壓力</strong>＋<strong>前後測對比</strong>。
+                                    </p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tiered Guidance Overview -->
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-xs md:text-sm text-slate-600 space-y-2">
+                        <div class="flex items-start gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0"></span>
+                            <span><strong>正常值（0–13分）：</strong>請保持現在的日常生活活動。</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 mt-1.5 flex-shrink-0"></span>
+                            <span><strong>輕度到中度（14–28分）：</strong>要規律運動（啟動 8 週運動處方＋打卡與提醒，中度同步建議轉介）。</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 mt-1.5 flex-shrink-0"></span>
+                            <span><strong>中度到重度（20–63分）：</strong>要進行專業輔導與醫療轉介。</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                        <button id="btn-start-assessment" type="button" onclick="startAssessment()" class="cursor-pointer w-full sm:w-auto bg-teal-600 bg-gradient-to-r from-brand-500 to-teal-600 hover:from-brand-600 hover:to-teal-700 text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-brand-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2">
+                            <span id="btn-start-text">開始「前測」自我評估</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-[295px]">
+                        <div class="w-full bg-gradient-to-tr from-brand-100 via-warm-100 to-teal-100 rounded-3xl flex flex-col items-center justify-center p-6 text-center relative overflow-hidden shadow-inner space-y-3">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md text-4xl animate-bounce-subtle">
+                                🌤️
+                            </div>
+                            <span class="font-bold text-slate-700 text-lg">分級關懷 & 8 週打卡</span>
+                            
+                            <!-- 3-Tier Visual Guide -->
+                            <div class="w-full bg-white/85 backdrop-blur-sm rounded-2xl p-3.5 text-left text-xs space-y-2.5 border border-white">
+                                <div class="flex items-start gap-2 text-emerald-700 font-bold">
+                                    <i class="fa-solid fa-sun mt-0.5"></i>
+                                    <span>正常值：保持現在的日常生活活動</span>
+                                </div>
+                                <div class="flex items-start gap-2 text-amber-700 font-bold">
+                                    <i class="fa-solid fa-person-running mt-0.5"></i>
+                                    <span>輕到中度：運動打卡 8 週＋自動提醒＋後測</span>
+                                </div>
+                                <div class="flex items-start gap-2 text-rose-700 font-bold">
+                                    <i class="fa-solid fa-hand-holding-medical mt-0.5"></i>
+                                    <span>中到重度：啟動專業輔導與醫療轉介</span>
+                                </div>
+                            </div>
+
+                            <div class="inline-flex items-center gap-1.5 bg-white/90 px-3 py-1 rounded-full text-xs font-bold text-brand-700 shadow-sm">
+                                <i class="fa-solid fa-tag"></i>
+                                <span id="welcome-phase-pill">目前選擇：前測</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: Questionnaire Area (21 BDI Questions) -->
+        <section id="screen-quiz" class="hidden animate-fade-in">
+            <!-- Progress Bar Card -->
+            <div class="bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-sm border border-slate-100 mb-5 no-print">
+                <div class="flex justify-between items-center text-xs md:text-sm font-semibold text-slate-600 mb-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="quiz-phase-badge" class="bg-teal-600 text-white px-2.5 py-0.5 rounded-full font-bold text-xs">前測階段</span>
+                        <span id="progress-text" class="bg-brand-100 text-brand-700 px-2.5 py-0.5 rounded-full font-bold">第 1 / 21 題</span>
+                        <span id="question-category-tag" class="text-slate-400 text-xs hidden md:inline">心情狀況評估</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="toggleViewMode()" id="toggle-mode-btn" class="text-brand-600 hover:text-brand-700 hover:bg-brand-50 px-2 py-1 rounded-lg transition-colors flex items-center gap-1 text-xs cursor-pointer">
+                            <i class="fa-solid fa-list-ul"></i>
+                            <span id="toggle-mode-text">切換全覽模式</span>
+                        </button>
+                        <span id="progress-percent" class="font-bold text-slate-800">5%</span>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-teal-500 bg-gradient-to-r from-brand-400 to-warm-400 h-full transition-all duration-300 rounded-full" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Single Question Card Mode -->
+            <div id="single-card-mode" class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <span id="q-icon" class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg font-bold">
+                        <i class="fa-solid fa-heart"></i>
+                    </span>
+                    <div>
+                        <span id="q-sub-title" class="text-xs font-semibold text-brand-600 tracking-wide uppercase">項目 01</span>
+                        <h3 id="q-title" class="text-lg md:text-xl font-bold text-slate-800">
+                            題目載入中...
+                        </h3>
+                    </div>
+                </div>
+
+                <p id="q-desc" class="text-slate-500 text-xs md:text-sm mb-6 pl-1 border-l-2 border-brand-300">
+                    請選出最能反映你最近兩週（包含今天）狀態的選項：
+                </p>
+
+                <!-- Options list -->
+                <div id="options-container" class="space-y-3 mb-8">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Card Navigation Buttons -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                    <button id="btn-prev" type="button" onclick="prevQuestion()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-5 py-2.5 rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed text-sm flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        <span>上一題</span>
+                    </button>
+                    
+                    <div class="text-xs text-slate-400 hidden sm:block">
+                        按下選項即可自動切換或紀錄
+                    </div>
+
+                    <button id="btn-next" type="button" onclick="nextQuestion()" class="bg-teal-600 bg-brand-500 hover:bg-brand-600 text-white font-bold px-6 py-2.5 rounded-xl transition-all shadow-md shadow-brand-500/25 text-sm flex items-center gap-2 cursor-pointer">
+                        <span id="btn-next-text">下一題</span>
+                        <i id="btn-next-icon" class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- All Questions List View Mode (Hidden by default) -->
+            <div id="list-mode" class="hidden space-y-6">
+                <div id="all-questions-list" class="space-y-6">
+                    <!-- Dynamically generated list -->
+                </div>
+                
+                <div class="bg-white/90 backdrop-blur-md rounded-2xl p-5 shadow-lg border border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-20">
+                    <div class="text-sm text-slate-600">
+                        目前已完成：<span id="list-completed-count" class="font-bold text-brand-600">0</span> / 21 題
+                    </div>
+                    <button type="button" onclick="handleBdiComplete()" class="w-full sm:w-auto bg-teal-600 bg-gradient-to-r from-brand-500 to-warm-500 hover:from-brand-600 hover:to-warm-600 text-white font-bold px-8 py-3 rounded-xl shadow-lg transition-all text-sm cursor-pointer">
+                        <span id="list-submit-btn-text">送出並檢視報告</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2.5: Post-Test Extra Section (Mood Thermometer + Exercise Stress) -->
+        <section id="screen-post-extra" class="hidden animate-fade-in space-y-6">
+            <!-- Top Step Banner -->
+            <div class="bg-gradient-to-r from-warm-500 to-amber-600 rounded-3xl p-6 text-white shadow-lg">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
+                            🌡️
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-warm-100">8 週運動後測 • 最後一步</span>
+                            <h2 class="text-xl md:text-2xl font-black">心情溫度計 & 運動時是否有壓力</h2>
+                        </div>
+                    </div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">已完成 BDI-II 21 題</span>
+                </div>
+                <p class="text-xs md:text-sm text-warm-50 mt-3 leading-relaxed">
+                    辛苦你完成 8 週運動與前面的量表！在查看前後測對比報告前，請完成「心情溫度計（最近一週困擾程度）」與「這 8 週運動時是否有壓力」。
+                </p>
+            </div>
+
+            <!-- Part A: Mood Thermometer (BSRS-5) -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Part 1 • 簡式健康量表 (BSRS-5)</span>
+                        <h3 class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2 mt-0.5">
+                            <i class="fa-solid fa-temperature-half text-rose-500"></i>
+                            <span>心情溫度計（請回想「最近一星期」包含今天）</span>
+                        </h3>
+                    </div>
+                    <div class="bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 self-start">
+                        前 5 題即時總分：<span id="bsrs-live-score" class="text-brand-600 text-base">0</span> / 20 分
+                    </div>
+                </div>
+
+                <p class="text-xs md:text-sm text-slate-500">
+                    下列問題想了解你最近一週內，下列各種狀況困擾你的程度（0 = 完全沒有、1 = 輕微、2 = 中等程度、3 = 厲害、4 = 非常厲害）：
+                </p>
+
+                <div id="bsrs-questions-container" class="space-y-4">
+                    <!-- Dynamically rendered 5 BSRS items + 1 supplementary item -->
+                </div>
+            </div>
+
+            <!-- Part B: Exercise Stress Assessment -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100 space-y-5">
+                <div class="border-b border-slate-100 pb-4">
+                    <span class="text-xs font-bold text-warm-600 uppercase tracking-wider">Part 2 • 8 週運動體驗回饋</span>
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2 mt-0.5">
+                        <i class="fa-solid fa-person-running text-warm-500"></i>
+                        <span>在這 8 週進行運動的過程中，你是否會感到有壓力？</span>
+                    </h3>
+                </div>
+
+                <!-- Stress Level Single Choice -->
+                <div id="exercise-stress-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Dynamically populated 4 stress levels -->
+                </div>
+
+                <!-- Optional Stress Sources (Shown if user selects mild/moderate/high stress) -->
+                <div id="stress-reasons-box" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-4 md:p-5 space-y-3 animate-fade-in">
+                    <div class="text-xs md:text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-comment-dots text-amber-600"></i>
+                        <span>是什麼原因讓你在運動時感到有壓力呢？（可複選，幫助調整未來處方）</span>
+                    </div>
+                    <div id="stress-reasons-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <!-- Dynamically rendered checkboxes -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Footer for Post Extra -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <button type="button" onclick="backToBdiFromExtra()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition-all text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    <span>返回修改 BDI 量表</span>
+                </button>
+                <button type="button" onclick="submitPostExtraAndShowResult()" class="w-full sm:w-auto bg-gradient-to-r from-brand-500 to-teal-600 hover:from-brand-600 hover:to-teal-700 text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-brand-500/25 transition-all text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <span>完成 8 週後測並檢視報告</span>
+                    <i class="fa-solid fa-chart-pie"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Assessment Result Screen -->
+        <section id="screen-result" class="hidden animate-fade-in space-y-6">
+            
+            <!-- Referral & High Risk Alert Box (Triggered for Moderate-to-Severe >= 20 or suicide item > 0) -->
+            <div id="referral-alert-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-5 md:p-6 shadow-md">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-2xl flex-shrink-0 shadow-md">
+                        <i class="fa-solid fa-hand-holding-medical animate-pulse"></i>
+                    </div>
+                    <div class="space-y-2.5 flex-grow">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">中度至重度專業轉介建議</span>
+                            <h4 id="referral-alert-title" class="text-lg font-bold text-rose-900">
+                                建議轉介專業輔導與醫療資源陪伴
+                            </h4>
+                        </div>
+                        <p id="referral-alert-desc" class="text-xs md:text-sm text-rose-800 leading-relaxed">
+                            你的評估分數已達「中度至重度」區段，單靠自己承受或僅依賴運動並不足夠。請主動與學校輔導室、家長、心理諮商師或身心科醫師聯繫進行專業評估與轉介，你身邊一直有專業團隊願意支持你！
+                        </p>
+                        <div class="bg-white/80 rounded-2xl p-3.5 border border-rose-200 text-xs text-rose-900 space-y-1">
+                            <div class="font-bold"><i class="fa-solid fa-route mr-1 text-rose-600"></i> 建議轉介管道：</div>
+                            <div>1. <strong>校內轉介：</strong>聯繫學校輔導室／專任輔導教師進行初談與資源轉介。</div>
+                            <div>2. <strong>醫療轉介：</strong>前往醫院「身心科／兒童青少年精神科」或各縣市社區心理衛生中心。</div>
+                            <div>3. <strong>即時專線：</strong>24 小時免費心理諮詢與危機協助專線如下：</div>
+                        </div>
+                        <div class="pt-1 flex flex-wrap gap-2">
+                            <a href="tel:1925" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-phone"></i> 撥打 1925 安心專線 (24h 免費)
+                            </a>
+                            <a href="tel:1995" class="bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5">
+                                <i class="fa-solid fa-phone"></i> 1995 生命線專線
+                            </a>
+                            <a href="tel:1980" class="bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5">
+                                <i class="fa-solid fa-phone"></i> 1980 張老師專線
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Summary Card -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100 overflow-hidden relative">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    
+                    <!-- Gauge Meter -->
+                    <div class="md:col-span-5 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-slate-100 pb-6 md:pb-0 md:pr-6">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span id="result-phase-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">前測報告</span>
+                            <span class="text-xs font-bold text-slate-400 tracking-wider uppercase">BDI 總得分</span>
+                        </div>
+                        
+                        <!-- Circular Visual Meter -->
+                        <div class="relative w-44 h-44 flex items-center justify-center my-2">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="#f1f5f9" stroke-width="10" fill="transparent" />
+                                <circle id="score-gauge" cx="50" cy="50" r="40" stroke="#10b981" stroke-width="10" 
+                                        stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" fill="transparent" 
+                                        class="transition-all duration-1000 ease-out" />
+                            </svg>
+                            <div class="absolute flex flex-col items-center justify-center">
+                                <span id="score-num" class="text-4xl md:text-5xl font-black text-slate-800">0</span>
+                                <span class="text-xs text-slate-400 font-semibold">/ 63 分</span>
+                            </div>
+                        </div>
+
+                        <div id="score-badge" class="px-4 py-1.5 rounded-full text-xs md:text-sm font-bold text-white bg-emerald-500 shadow-sm mt-2">
+                            評估結果分析中...
+                        </div>
+                    </div>
+
+                    <!-- Level Explanation & Actionable Core Directive -->
+                    <div class="md:col-span-7 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="text-xl font-bold text-slate-800" id="result-title">
+                                憂鬱症狀程度
+                            </h3>
+                            <span class="text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-lg">測驗日期: <span id="test-date">2026.11.18</span></span>
+                        </div>
+
+                        <!-- Core Action Directive Banner -->
+                        <div id="action-directive-banner" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-sm flex items-center gap-2.5">
+                            <i id="action-directive-icon" class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                            <span id="action-directive-text">核心建議：請保持現在的日常生活活動</span>
+                        </div>
+
+                        <p id="result-desc" class="text-slate-600 text-sm md:text-base leading-relaxed">
+                            結果說明載入中...
+                        </p>
+
+                        <!-- Score Range Spectrum Indicator -->
+                        <div class="space-y-1.5 pt-2">
+                            <div class="flex justify-between text-xs font-medium text-slate-400">
+                                <span>0-13 正常（保持日常）</span>
+                                <span>14-19 輕度（運動）</span>
+                                <span>20-28 中度（運動+轉介）</span>
+                                <span>29-63 重度（轉介）</span>
+                            </div>
+                            <div class="h-3 w-full bg-slate-100 rounded-full flex overflow-hidden p-0.5 gap-0.5">
+                                <div id="range-1" class="h-full w-[22%] bg-emerald-300 rounded-l-full transition-opacity"></div>
+                                <div id="range-2" class="h-full w-[10%] bg-amber-300 transition-opacity"></div>
+                                <div id="range-3" class="h-full w-[14%] bg-orange-400 transition-opacity"></div>
+                                <div id="range-4" class="h-full w-[54%] bg-rose-500 rounded-r-full transition-opacity"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Normal Range Card: Maintain Current Daily Activities (Shown ONLY when score <= 13) -->
+            <div id="normal-daily-card" class="hidden bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 md:p-8 text-white shadow-xl space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl flex-shrink-0">
+                        🌿
+                    </div>
+                    <div>
+                        <span class="text-xs text-emerald-100 font-bold tracking-wider uppercase">正常值（0–13 分）健康建議</span>
+                        <h3 class="text-xl md:text-2xl font-black">請保持現在的日常生活活動！</h3>
+                    </div>
+                </div>
+
+                <p class="text-sm md:text-base text-emerald-50 leading-relaxed">
+                    你目前的情緒狀態位於<strong>正常範圍</strong>，不需要額外進行憂鬱症運動干預療程或醫療轉介。請繼續保持你現在的日常生活活動、規律作息、均衡飲食與原本喜愛的休閒運動即可！
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                        <div class="font-bold text-sm mb-1"><i class="fa-solid fa-sun mr-1.5 text-warm-200"></i>維持日常節奏</div>
+                        <p class="text-xs text-emerald-50 leading-relaxed">保持目前的上學、社團、通勤步行與日常身體活動量。</p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                        <div class="font-bold text-sm mb-1"><i class="fa-solid fa-bed mr-1.5 text-warm-200"></i>規律睡眠與休息</div>
+                        <p class="text-xs text-emerald-50 leading-relaxed">維持穩定的睡眠時間與適度休閒娛樂，讓身心自然充電。</p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                        <div class="font-bold text-sm mb-1"><i class="fa-solid fa-face-smile-beam mr-1.5 text-warm-200"></i>自我覺察習慣</div>
+                        <p class="text-xs text-emerald-50 leading-relaxed">未來若感到課業或生活壓力變大，隨時歡迎回來做自我檢測。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8-Week Interactive Exercise Check-In & Reminder Hub (Shown whenever score >= 14: Needs Exercise) -->
+            <div id="exercise-checkin-card" class="hidden bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-brand-300 space-y-6">
+                <!-- Header & Progress Overview -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-md flex-shrink-0">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">8 週運動能量打卡 & 自動提醒中心</span>
+                                <span id="checkin-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">進行中</span>
+                            </div>
+                            <h3 class="text-xl md:text-2xl font-black text-slate-800 mt-0.5">我的 8 週運動打卡表</h3>
+                            <p id="checkin-target-subtitle" class="text-xs md:text-sm text-slate-500 mt-0.5">
+                                目標：每週 3 次（8 週共 24 次），滿 8 週後請回來進行後測！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Overall Progress Pill -->
+                    <div class="bg-brand-50 border border-brand-200 rounded-2xl px-4 py-3 text-center flex-shrink-0 min-w-[165px]">
+                        <span class="text-[11px] font-bold text-brand-700 block">累計完成打卡</span>
+                        <div class="flex items-baseline justify-center gap-1 my-0.5">
+                            <span id="checkin-completed-num" class="text-3xl font-black text-brand-700">0</span>
+                            <span class="text-sm font-bold text-slate-500">/ <span id="checkin-total-num">24</span> 次</span>
+                        </div>
+                        <div class="w-full bg-brand-200/70 h-2 rounded-full overflow-hidden mt-1">
+                            <div id="checkin-progress-bar" class="bg-brand-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Exercise Reminder & 8-Week Post-Test Reminder Banner -->
+                <div id="checkin-reminder-banner" class="bg-gradient-to-r from-amber-50 to-warm-100/80 border border-warm-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-warm-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                            <i id="checkin-reminder-icon" class="fa-solid fa-bell animate-bounce"></i>
+                        </div>
+                        <div class="space-y-0.5">
+                            <div id="checkin-reminder-title" class="text-sm font-black text-amber-950">
+                                運動與後測雙重提醒已啟動！
+                            </div>
+                            <p id="checkin-reminder-desc" class="text-xs text-amber-900 leading-relaxed">
+                                今天完成運動後，請點擊下方對應週次的「打卡格」紀錄；滿 8 週（預計 <strong id="checkin-post-target-date">2027/01/13</strong>）時請回來點選「前往 8 週後測」。
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-go-posttest-from-checkin" onclick="switchToPostTestDirectly()" class="self-start sm:self-center bg-warm-500 hover:bg-warm-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <span>前往 8 週後測</span>
+                    </button>
+                </div>
+
+                <!-- 8-Week Interactive Grid (Weeks 1 to 8) -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span class="font-bold text-slate-700"><i class="fa-solid fa-hand-pointer text-brand-500 mr-1"></i> 點擊下方「第 N 次」按鈕即可完成運動打卡（再次點擊可取消）：</span>
+                        <span id="checkin-last-date-text" class="text-slate-400">尚未有打卡紀錄</span>
+                    </div>
+                    <div id="checkin-weeks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <!-- Dynamically rendered 8 weeks cards -->
+                    </div>
+                </div>
+
+                <!-- Smart Calendar Reminder Controls (Exercise Reminders + 8-Week Post-Test Reminder) -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 md:p-5 space-y-3 no-print">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs md:text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-teal-600"></i>
+                                <span>一鍵加入手機／電腦行事曆（包含「每週運動提醒」＋「滿 8 週後測通知」）</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                設定你每天最方便運動的時段，系統會自動產生未來 8 週固定運動日提醒，以及第 56 天的 8 週後測提醒。
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap flex-shrink-0">
+                            <label class="text-xs font-bold text-slate-600 flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-2 rounded-xl">
+                                <i class="fa-regular fa-clock text-brand-600"></i>
+                                <span>運動提醒時間：</span>
+                                <input type="time" id="reminder-time-input" value="17:00" class="font-bold text-slate-800 outline-none bg-transparent">
+                            </label>
+                            <button type="button" onclick="downloadFullReminderCalendar()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-download"></i>
+                                <span>下載運動＋後測提醒行事曆 (.ics)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8-Week Depression Intervention & Post-Test Schedule Card (Shown in Pre-Test when Mild-to-Moderate 14-28) -->
+            <div id="eight-week-plan-card" class="hidden bg-gradient-to-br from-amber-50 via-warm-50 to-orange-50 rounded-3xl p-6 md:p-8 shadow-xl border-2 border-warm-300 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-warm-200 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-warm-500 text-white flex items-center justify-center text-2xl shadow-md flex-shrink-0">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-warm-700 uppercase tracking-wider">輕度至中度憂鬱（14–28分）運動追蹤路徑</span>
+                            <h3 class="text-lg md:text-xl font-black text-slate-800">8 週運動干預計畫 & 後測預約提醒</h3>
+                        </div>
+                    </div>
+                    <span class="bg-warm-500 text-white text-xs font-bold px-3 py-1 rounded-full self-start sm:self-center">
+                        週期：8 週（56 天）
+                    </span>
+                </div>
+
+                <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                    你本次前測得分落在<strong class="text-amber-800">輕度至中度憂鬱區段（14–28 分）</strong>，建議依據下方「運動能量解鎖處方」規律運動 <strong>8 週（56 天）</strong>，並在滿 8 週時回來點選<strong>「後測」</strong>，進行 BDI 量表、心情溫度計與運動壓力評估！
+                </p>
+
+                <!-- 3-Milestone Timeline Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <div class="bg-white rounded-2xl p-4 border border-warm-200 shadow-sm">
+                        <div class="text-xs font-bold text-teal-600 mb-1">第 0 週（今天）• 前測基準</div>
+                        <div id="plan-pre-date" class="text-base font-black text-slate-800">2026/11/18</div>
+                        <div id="plan-pre-score" class="text-xs text-slate-500 mt-1">基準得分：18 分</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-warm-200 shadow-sm">
+                        <div class="text-xs font-bold text-amber-600 mb-1">第 1–8 週 • 運動干預期</div>
+                        <div class="text-base font-black text-slate-800">持續執行 8 週處方</div>
+                        <div id="plan-weekly-goal" class="text-xs text-slate-500 mt-1">依下方處方每週規律運動</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border-2 border-warm-400 shadow-sm">
+                        <div class="text-xs font-bold text-rose-600 mb-1">滿 8 週（第 56 天）• 預計後測日</div>
+                        <div id="plan-post-date" class="text-base font-black text-rose-700">2027/01/13</div>
+                        <div class="text-xs text-slate-500 mt-1">施測：BDI＋心情溫度計＋運動壓力</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons for 8-Week Tracking -->
+                <div class="flex flex-col sm:flex-row items-center gap-3 pt-1 no-print">
+                    <button type="button" id="btn-save-pretest" onclick="savePretestRecord()" class="w-full sm:w-auto bg-warm-500 hover:bg-warm-600 text-white font-bold px-5 py-3 rounded-2xl shadow-md transition-all text-xs md:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-bookmark"></i>
+                        <span id="btn-save-pretest-text">已自動開啟 8 週運動打卡與追蹤</span>
+                    </button>
+                    <button type="button" onclick="downloadFullReminderCalendar()" class="w-full sm:w-auto bg-white hover:bg-amber-50 text-amber-900 border border-warm-300 font-bold px-5 py-3 rounded-2xl transition-all text-xs md:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-calendar-plus text-warm-600"></i>
+                        <span>下載 8 週運動＋後測行事曆提醒 (.ics)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pre vs. Post 8-Week Comparison Card (Shown in Post-Test if Pre-Test record exists) -->
+            <div id="pre-post-comparison-card" class="hidden bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-teal-300 space-y-5">
+                <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-teal-600 uppercase">8 週運動干預成效追蹤</span>
+                            <h3 class="text-lg md:text-xl font-bold text-slate-800">前測 vs. 8 週後測 BDI 變化對比</h3>
+                        </div>
+                    </div>
+                    <span id="comp-duration-badge" class="text-xs bg-teal-100 text-teal-800 px-3 py-1 rounded-full font-bold">間隔 56 天（8 週）</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-center">
+                        <span class="text-xs text-slate-400 font-bold block">前測基準得分</span>
+                        <span id="comp-pre-score" class="text-3xl font-black text-slate-700 my-1 block">0 分</span>
+                        <span id="comp-pre-date" class="text-xs text-slate-400">2026/11/18</span>
+                    </div>
+                    <div class="bg-teal-50 rounded-2xl p-4 border border-teal-100 text-center">
+                        <span class="text-xs text-teal-700 font-bold block">8 週後測得分</span>
+                        <span id="comp-post-score" class="text-3xl font-black text-teal-700 my-1 block">0 分</span>
+                        <span id="comp-post-date" class="text-xs text-teal-600">2027/01/13</span>
+                    </div>
+                    <div id="comp-diff-box" class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 text-center">
+                        <span class="text-xs font-bold text-emerald-700 block">分數變化幅度</span>
+                        <span id="comp-diff-num" class="text-2xl font-black text-emerald-700 my-1 block">下降 0 分</span>
+                        <span id="comp-diff-tag" class="text-xs text-emerald-600 font-semibold">持續進步中</span>
+                    </div>
+                </div>
+                <p id="comp-summary-desc" class="text-xs md:text-sm text-slate-600 bg-slate-50 p-4 rounded-2xl leading-relaxed"></p>
+            </div>
+
+            <!-- Post-Test Exclusive Result Summary Card (Mood Thermometer + Exercise Stress) -->
+            <div id="post-result-summary-card" class="hidden bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-warm-200 space-y-5">
+                <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-warm-100 text-warm-600 flex items-center justify-center text-xl">
+                            🌡️
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-warm-600 uppercase">8 週後測專屬追蹤結果</span>
+                            <h3 class="text-lg md:text-xl font-bold text-slate-800">心情溫度計 & 運動時是否有壓力</h3>
+                        </div>
+                    </div>
+                    <span class="text-xs bg-warm-100 text-warm-800 px-3 py-1 rounded-full font-bold">後測附加項目</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- BSRS-5 Result Box -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">心情溫度計（BSRS-5 前 5 題）</span>
+                            <span id="bsrs-result-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">身心適應良好</span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="bsrs-result-score" class="text-3xl font-black text-slate-800">0</span>
+                            <span class="text-xs text-slate-400 font-semibold">/ 20 分（附加自殺意念題：<span id="bsrs-q6-score">0</span> 分）</span>
+                        </div>
+                        <p id="bsrs-result-desc" class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                            說明載入中...
+                        </p>
+                    </div>
+
+                    <!-- Exercise Stress Result Box -->
+                    <div class="bg-amber-50/60 rounded-2xl p-5 border border-amber-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-800">8 週運動時是否有壓力</span>
+                            <span id="stress-result-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900">完全沒有壓力</span>
+                        </div>
+                        <div id="stress-result-title" class="text-lg font-black text-slate-800">
+                            享受運動、無心理負擔
+                        </div>
+                        <p id="stress-result-desc" class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                            說明載入中...
+                        </p>
+                        <div id="stress-result-reasons" class="hidden pt-1 text-xs text-amber-900 font-medium">
+                            <!-- Selected reasons -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tailored Exercise Prescription Card (Shown when score >= 14: Mild, Moderate, or Severe supplementary) -->
+            <div id="exercise-prescription-card" class="bg-teal-700 bg-gradient-to-br from-brand-500 to-teal-700 rounded-3xl p-6 md:p-8 text-white shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-2xl flex-shrink-0">
+                            🏃‍♂️
+                        </div>
+                        <div>
+                            <span id="ex-card-subtitle" class="text-xs text-brand-200 font-bold tracking-wider uppercase">輕度至中度核心處方 • 8 週運動干預</span>
+                            <h3 id="ex-card-title" class="text-xl font-bold">專屬青少年「運動能量解鎖處方」</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/20 text-xs">
+                        <span class="text-brand-200 block">文獻對應族群與策略</span>
+                        <strong id="ex-strategy" class="font-bold text-white">具憂鬱症狀／高風險群</strong>
+                    </div>
+                </div>
+
+                <!-- Physical Limitation Exclusion Filter Box -->
+                <div class="bg-slate-900/25 backdrop-blur-md rounded-2xl p-4 md:p-5 border border-white/20 mb-5 no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-xs md:text-sm font-bold text-warm-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-filter-circle-xmark"></i> 因身體原因無法運動的項目篩選（可複選）
+                            </span>
+                            <p class="text-xs text-brand-100 mt-0.5">
+                                若目前有受傷、氣喘、關節不適、無場地或其他身體限制，請勾選無法進行的活動，系統將嚴格排除並客製化推薦！
+                            </p>
+                        </div>
+                        <button type="button" onclick="clearExerciseExclusions()" id="btn-clear-exclusions" class="hidden self-start sm:self-center text-xs bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-lg transition-colors flex-shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>清除勾選
+                        </button>
+                    </div>
+
+                    <div id="exclusion-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        <!-- Dynamically rendered restriction checkboxes -->
+                    </div>
+                </div>
+
+                <!-- Recommended Aerobic Exercises Highlight Box -->
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 md:p-5 border border-white/20 mb-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-warm-200 font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-person-running"></i> 篩選後推薦有氧運動項目（<span id="ex-count-text">0</span> 項適合）
+                        </span>
+                        <span id="ex-filter-badge" class="text-[11px] bg-emerald-400/25 text-emerald-100 border border-emerald-300/30 px-2.5 py-0.5 rounded-full font-semibold">
+                            目前無身體限制，顯示全部推薦項目
+                        </span>
+                    </div>
+
+                    <!-- Dynamic Exercise Chips -->
+                    <div id="ex-type-list" class="flex flex-wrap gap-2">
+                        <!-- Dynamically populated exercise pills -->
+                    </div>
+
+                    <!-- Alternative safe recommendation notice when exclusions happen -->
+                    <div id="ex-alternative-box" class="hidden bg-amber-500/20 border border-amber-300/40 rounded-xl p-3.5 text-xs text-warm-100 space-y-1">
+                        <div class="font-bold text-warm-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-heart"></i> 貼心替代運動建議：
+                        </div>
+                        <p id="ex-alternative-text" class="leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- FITT-VP Parameters Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 mb-6">
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                        <span class="text-xs text-brand-100 font-medium block mb-1"><i class="fa-solid fa-calendar-week mr-1"></i> 頻率（每週）</span>
+                        <strong id="ex-freq" class="text-sm md:text-base font-bold text-white block">每週 3 次</strong>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                        <span class="text-xs text-brand-100 font-medium block mb-1"><i class="fa-solid fa-clock mr-1"></i> 單次時間</span>
+                        <strong id="ex-duration" class="text-sm md:text-base font-bold text-white block">75–120 分鐘</strong>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                        <span class="text-xs text-brand-100 font-medium block mb-1"><i class="fa-solid fa-gauge-high mr-1"></i> 運動強度</span>
+                        <strong id="ex-intensity" class="text-sm md:text-base font-bold text-white block">中等強度</strong>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                        <span class="text-xs text-brand-100 font-medium block mb-1"><i class="fa-solid fa-spinner mr-1"></i> 總次數／干預週期</span>
+                        <strong id="ex-period" class="text-sm md:text-base font-bold text-white block">8 週干預＋後測</strong>
+                    </div>
+                </div>
+
+                <!-- Evidence & Design Focus Box -->
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 space-y-2">
+                    <h4 class="font-bold text-sm md:text-base text-warm-200 flex items-center gap-2">
+                        <i class="fa-solid fa-book-medical"></i> 實證依據與設計重點：
+                    </h4>
+                    <p id="ex-advice" class="text-xs md:text-sm text-brand-50 leading-relaxed">
+                        Wang et al. (2022)：結合有氧與肌力及同儕互動，提升自我效能感。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Warm Support & Helpline Resources -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-hands-holding-child text-brand-500"></i>
+                    <span>青少年心理衛教與轉介支持資源</span>
+                </h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="border border-slate-100 bg-slate-50 rounded-2xl p-4 text-center hover:shadow-md transition-shadow">
+                        <div class="text-brand-600 font-bold text-lg mb-1">1925 衛生福利部</div>
+                        <div class="text-xs text-slate-500 mb-2">安心專線 (24小時免費)</div>
+                        <a href="tel:1925" class="inline-block bg-teal-600 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+                            <i class="fa-solid fa-phone mr-1"></i> 免費撥打
+                        </a>
+                    </div>
+                    <div class="border border-slate-100 bg-slate-50 rounded-2xl p-4 text-center hover:shadow-md transition-shadow">
+                        <div class="text-brand-600 font-bold text-lg mb-1">1995 生命線</div>
+                        <div class="text-xs text-slate-500 mb-2">專人陪伴急難傾聽</div>
+                        <a href="tel:1995" class="inline-block bg-teal-600 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+                            <i class="fa-solid fa-phone mr-1"></i> 免費撥打
+                        </a>
+                    </div>
+                    <div class="border border-slate-100 bg-slate-50 rounded-2xl p-4 text-center hover:shadow-md transition-shadow">
+                        <div class="text-brand-600 font-bold text-lg mb-1">1980 張老師</div>
+                        <div class="text-xs text-slate-500 mb-2">青少年輔導諮詢專線</div>
+                        <a href="tel:1980" class="inline-block bg-teal-600 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+                            <i class="fa-solid fa-phone mr-1"></i> 免費撥打
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Answer Breakdown Accordion -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
+                <div class="flex items-center justify-between mb-4 cursor-pointer" onclick="toggleAnswerBreakdown()">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list text-brand-500"></i>
+                        <span>答題詳細回顧 (BDI 21項細節)</span>
+                    </h3>
+                    <button type="button" class="text-slate-400 hover:text-slate-600 text-sm">
+                        <i id="breakdown-chevron" class="fa-solid fa-chevron-down transition-transform"></i>
+                    </button>
+                </div>
+                
+                <div id="breakdown-container" class="hidden pt-2 border-t border-slate-100 space-y-3">
+                    <!-- Dynamically filled with answer breakdown -->
+                </div>
+            </div>
+
+            <!-- Bottom Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 no-print">
+                <button type="button" onclick="resetAssessment()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-2xl transition-all text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>返回首頁／重新評估</span>
+                </button>
+                <button type="button" onclick="copySummaryReport()" class="w-full sm:w-auto bg-amber-500 bg-warm-500 hover:bg-warm-600 text-white font-bold px-6 py-3 rounded-2xl transition-all shadow-md text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-copy"></i>
+                    <span>複製完整評估報告</span>
+                </button>
+                <button type="button" onclick="window.print()" class="w-full sm:w-auto bg-teal-600 bg-brand-600 hover:bg-brand-700 text-white font-bold px-6 py-3 rounded-2xl transition-all shadow-md text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-print"></i>
+                    <span>列印 / 儲存 PDF</span>
+                </button>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const STORAGE_KEY = 'bdi_youth_8week_pretest_v1';
+
+        // 21 Standard BDI-II Questions formatted for youth comprehension
+        const questions = [
+            {
+                id: 1,
+                title: "心情悲傷 (Sadness)",
+                icon: "fa-cloud-rain",
+                category: "情緒感受",
+                options: [
+                    { score: 0, text: "我不會感到特別悲傷或難過。" },
+                    { score: 1, text: "我經常感到悲傷、心情低落或沉重。" },
+                    { score: 2, text: "我整天都感到很難過悲傷，覺得無法擺脫這感覺。" },
+                    { score: 3, text: "我太悲傷、太痛苦了，實在令人難以忍受。" }
+                ]
+            },
+            {
+                id: 2,
+                title: "對未來的看法 (Pessimism)",
+                icon: "fa-compass",
+                category: "未來期望",
+                options: [
+                    { score: 0, text: "我對未來並不感到特別沮喪或絕望。" },
+                    { score: 1, text: "我對未來感到比以前更缺乏信心與希望。" },
+                    { score: 2, text: "我覺得自己沒什麼值得期待的事情。" },
+                    { score: 3, text: "我覺得未來毫無希望，情況只會越來越糟糕。" }
+                ]
+            },
+            {
+                id: 3,
+                title: "過去的失敗感 (Past Failure)",
+                icon: "fa-heart-crack",
+                category: "自我價值",
+                options: [
+                    { score: 0, text: "我不覺得自己是個失敗者。" },
+                    { score: 1, text: "我覺得自己遇到的失敗或挫折比一般人多。" },
+                    { score: 2, text: "回顧過去，我看到的幾乎都是失敗與遺憾。" },
+                    { score: 3, text: "我覺得自己是一個完全失敗的人。" }
+                ]
+            },
+            {
+                id: 4,
+                title: "失去樂趣 (Loss of Pleasure)",
+                icon: "fa-face-frown-open",
+                category: "興趣娛樂",
+                options: [
+                    { score: 0, text: "我依然能像以前一樣享受生活與喜愛的活動。" },
+                    { score: 1, text: "我不像以前那樣能從事情中獲得許多樂趣。" },
+                    { score: 2, text: "我從以前喜歡的事物中只能得到極少的樂趣。" },
+                    { score: 3, text: "我無法從任何事情中得到樂趣，覺得一切都很沒意思。" }
+                ]
+            },
+            {
+                id: 5,
+                title: "罪惡感 (Guilty Feelings)",
+                icon: "fa-scale-balanced",
+                category: "自我認知",
+                options: [
+                    { score: 0, text: "我並不特別感到自己有罪或對不起別人。" },
+                    { score: 1, text: "對許多我做了或沒做的事，我常感到罪惡或不安。" },
+                    { score: 2, text: "我大部分時間都覺得內疚與愧疚。" },
+                    { score: 3, text: "我隨時都充滿深刻的罪惡感與自責。" }
+                ]
+            },
+            {
+                id: 6,
+                title: "懲罰感 (Punishment Feelings)",
+                icon: "fa-hand-holding-hand",
+                category: "信念與壓抑",
+                options: [
+                    { score: 0, text: "我不覺得自己正在遭受什麼懲罰。" },
+                    { score: 1, text: "我覺得自己可能會遭受某種壞事或懲罰。" },
+                    { score: 2, text: "我預期自己會遭受懲罰。" },
+                    { score: 3, text: "我覺得自己現在正在遭受應得的懲罰。" }
+                ]
+            },
+            {
+                id: 7,
+                title: "自我討厭 (Self-Dislike)",
+                icon: "fa-thumbs-down",
+                category: "自我形象",
+                options: [
+                    { score: 0, text: "我對自己的感覺跟以前一樣，並沒有特別厭惡。" },
+                    { score: 1, text: "我對自己失去信心或有些失望。" },
+                    { score: 2, text: "我對自己感到非常失望與厭煩。" },
+                    { score: 3, text: "我很討厭我自己。" }
+                ]
+            },
+            {
+                id: 8,
+                title: "自我批判 (Self-Criticalness)",
+                icon: "fa-gavel",
+                category: "自責程度",
+                options: [
+                    { score: 0, text: "我不會因為自己的缺點而特別嚴厲地批評自己。" },
+                    { score: 1, text: "我比以前更容易因為失誤或缺點而自責。" },
+                    { score: 2, text: "我會因為自己所有的過錯而嚴厲批評自己。" },
+                    { score: 3, text: "發生的所有壞事我都覺得是我的錯。" }
+                ]
+            },
+            {
+                id: 9,
+                title: "自殺意念 (Suicidal Thoughts)",
+                icon: "fa-life-ring text-rose-500",
+                category: "生命安全關懷",
+                options: [
+                    { score: 0, text: "我沒有任何想傷害自己或結束生命的念頭。" },
+                    { score: 1, text: "我偶爾會想過消失或傷害自己，但我不會真的去做。" },
+                    { score: 2, text: "我常常想要結束自己的生命。" },
+                    { score: 3, text: "如果有機會，我會選擇結束自己的生命。" }
+                ]
+            },
+            {
+                id: 10,
+                title: "哭泣頻率 (Crying)",
+                icon: "fa-tear",
+                category: "情緒宣洩",
+                options: [
+                    { score: 0, text: "我沒有比以前更容易哭泣。" },
+                    { score: 1, text: "我現在比以前更容易流眼淚或大哭。" },
+                    { score: 2, text: "我經常因為小事就忍不住大哭。" },
+                    { score: 3, text: "我很想哭，但覺得壓抑到連眼淚都流不出來。" }
+                ]
+            },
+            {
+                id: 11,
+                title: "煩躁與易怒 (Agitation)",
+                icon: "fa-bolt",
+                category: "情緒耐受",
+                options: [
+                    { score: 0, text: "我沒有比以前更容易感到不安或心煩。" },
+                    { score: 1, text: "我覺得自己比以前更容易感到煩躁或發脾氣。" },
+                    { score: 2, text: "我經常感到極度煩躁，很難平靜下來。" },
+                    { score: 3, text: "我極度不安與煩躁，難以靜坐，必須不停動來動去。" }
+                ]
+            },
+            {
+                id: 12,
+                title: "社交退縮 (Loss of Interest)",
+                icon: "fa-users-slash",
+                category: "人際互動",
+                options: [
+                    { score: 0, text: "我對身邊的人與活動保持著與以前相同的興趣。" },
+                    { score: 1, text: "我對其他人或與朋友聚會的興趣比以前減少了。" },
+                    { score: 2, text: "我失去了對其他人事物的大部分興趣。" },
+                    { score: 3, text: "我對任何人都沒有興趣，只想把自己封閉起來。" }
+                ]
+            },
+            {
+                id: 13,
+                title: "決策困難 (Indecisiveness)",
+                icon: "fa-shuffle",
+                category: "認知執行",
+                options: [
+                    { score: 0, text: "我做決定與選擇的能力和以前一樣好。" },
+                    { score: 1, text: "我發現現在做決定比以前更加猶豫不決。" },
+                    { score: 2, text: "我現在要做出大小決定都比以前困難得多。" },
+                    { score: 3, text: "我現在完全無法做出任何決定。" }
+                ]
+            },
+            {
+                id: 14,
+                title: "無價值感 (Worthlessness)",
+                icon: "fa-ghost",
+                category: "自我價值",
+                options: [
+                    { score: 0, text: "我不覺得自己是個沒有價值的人。" },
+                    { score: 1, text: "我不覺得自己像以前那樣有用或有價值。" },
+                    { score: 2, text: "與身邊的人相比，我覺得自己比較沒有價值。" },
+                    { score: 3, text: "我覺得自己完全一無是處、毫無價值。" }
+                ]
+            },
+            {
+                id: 15,
+                title: "精力與活力 (Loss of Energy)",
+                icon: "fa-battery-quarter",
+                category: "生理能量",
+                options: [
+                    { score: 0, text: "我的活力與精神狀況跟以前一樣好。" },
+                    { score: 1, text: "我的精力比以前減少了，更容易感到累。" },
+                    { score: 2, text: "我沒有足夠的精力去完成日常想做的事情。" },
+                    { score: 3, text: "我完全沒有精力去完成任何事情。" }
+                ]
+            },
+            {
+                id: 16,
+                title: "睡眠模式改變 (Sleep Changes)",
+                icon: "fa-moon",
+                category: "生理睡眠",
+                options: [
+                    { score: 0, text: "我的睡眠狀況沒有任何明顯改變。" },
+                    { score: 1, text: "我的睡眠時間比以前多了一些或少了一些。" },
+                    { score: 2, text: "我比以前難入睡，或半夜/早醒後無法再睡著。" },
+                    { score: 3, text: "我整天都在睡覺，或者整晚幾乎完全無法入睡。" }
+                ]
+            },
+            {
+                id: 17,
+                title: "易疲勞感 (Irritability/Fatigue)",
+                icon: "fa-couch",
+                category: "身體疲憊",
+                options: [
+                    { score: 0, text: "我不會比平時更容易感到疲倦。" },
+                    { score: 1, text: "我比以前更容易感到累或疲倦。" },
+                    { score: 2, text: "我做幾乎任何日常事情都會感到非常疲累。" },
+                    { score: 3, text: "我實在太疲倦了，連簡單動一下都覺得困難。" }
+                ]
+            },
+            {
+                id: 18,
+                title: "食慾變化 (Appetite Changes)",
+                icon: "fa-utensils",
+                category: "飲食食慾",
+                options: [
+                    { score: 0, text: "我的食慾沒有任何明顯改變。" },
+                    { score: 1, text: "我的食慾比以前稍微變差，或比以前更想暴飲暴食。" },
+                    { score: 2, text: "我的食慾比以前明顯變差許多，或極度過度飲食。" },
+                    { score: 3, text: "我完全沒有食慾，或者完全控制不住瘋狂大吃。" }
+                ]
+            },
+            {
+                id: 19,
+                title: "體重減輕 (Weight Loss)",
+                icon: "fa-weight-scale",
+                category: "身體變化",
+                options: [
+                    { score: 0, text: "我最近體重沒有明顯下降（或我正在刻意減肥）。" },
+                    { score: 1, text: "最近非故意地體重減輕了超過 2 公斤。" },
+                    { score: 2, text: "最近非故意地體重減輕了超過 4 公斤。" },
+                    { score: 3, text: "最近非故意地體重減輕了超過 7 公斤。" }
+                ]
+            },
+            {
+                id: 20,
+                title: "健康疑慮 (Somatic Preoccupation)",
+                icon: "fa-notes-medical",
+                category: "生理關注",
+                options: [
+                    { score: 0, text: "我並不比平時更擔心自己的身體健康。" },
+                    { score: 1, text: "我開始擔心身體的小毛病（如頭痛、胃不適、胸悶等）。" },
+                    { score: 2, text: "我非常擔心身體健康，很難專注在其他事情上。" },
+                    { score: 3, text: "我極度擔心身體狀況，完全被健康疑慮困擾。" }
+                ]
+            },
+            {
+                id: 21,
+                title: "熱情與活力改變 (Loss of Vitality)",
+                icon: "fa-fire-flame-curved",
+                category: "生活動力",
+                options: [
+                    { score: 0, text: "我對生活的熱情與活力感受沒有特別改變。" },
+                    { score: 1, text: "我發現自己對生活的熱情或動能比以前降低了。" },
+                    { score: 2, text: "我對生活的熱情與動力明顯減少許多。" },
+                    { score: 3, text: "我完全失去了對生活的熱情、活力或興趣。" }
+                ]
+            }
+        ];
+
+        // Mood Thermometer (BSRS-5) Questions
+        const bsrsQuestions = [
+            { id: 1, text: "睡眠困難，譬如難以入睡、易醒或早醒", isMain: true },
+            { id: 2, text: "感覺緊張不安", isMain: true },
+            { id: 3, text: "覺得容易苦惱或動怒", isMain: true },
+            { id: 4, text: "感覺憂鬱、心情低落", isMain: true },
+            { id: 5, text: "覺得比不上別人", isMain: true },
+            { id: 6, text: "★ 附加題：有自殺的想法", isMain: false }
+        ];
+
+        const bsrsScaleLabels = [
+            { score: 0, label: "0 完全沒有" },
+            { score: 1, label: "1 輕微" },
+            { score: 2, label: "2 中等程度" },
+            { score: 3, label: "3 厲害" },
+            { score: 4, label: "4 非常厲害" }
+        ];
+
+        // Exercise Stress Options
+        const exerciseStressLevels = [
+            {
+                value: 0,
+                badge: "完全沒有壓力",
+                title: "完全沒有壓力，覺得很放鬆愉快",
+                desc: "8 週運動過程自在無負擔，能順利享受流汗與活動帶來的正向感受！建議持續保持目前的節奏與運動習慣。",
+                icon: "fa-face-laugh-beam text-emerald-500"
+            },
+            {
+                value: 1,
+                badge: "有一點壓力",
+                title: "有一點點壓力，但整體還可以接受",
+                desc: "在建立 8 週運動習慣時出現輕微壓力是很正常的！可以適度搭配喜歡的音樂或與好友結伴，讓過程更輕鬆。",
+                icon: "fa-face-smile text-teal-500"
+            },
+            {
+                value: 2,
+                badge: "感到中等壓力",
+                title: "感到中等程度壓力，有時會覺得有負擔",
+                desc: "建議下一階段適度降低單次運動強度或時間（例如拆成兩段 15 分鐘），把重點放在「動起來就好」，不需要追求成績或表現。",
+                icon: "fa-face-meh text-amber-500"
+            },
+            {
+                value: 3,
+                badge: "壓力很大",
+                title: "感到很有壓力，甚至有點抗拒或喘不過氣",
+                desc: "運動不應該成為你的額外負擔！建議立刻切換為「低門檻、零社交壓力」的活動（如戴耳機散步、居家伸展），並可勾選下方身體限制重新篩選。",
+                icon: "fa-face-tired text-rose-500"
+            }
+        ];
+
+        const exerciseStressReasons = [
+            "體力吃不消／覺得太喘太累",
+            "擔心別人眼光／怕動作不標準",
+            "課業或時間太趕，抽出時間有壓力",
+            "身體關節或肌肉不舒服",
+            "覺得運動項目太無聊或太難堅持",
+            "團體互動或比賽競爭讓人緊張"
+        ];
+
+        // Physical limitation categories & tagged exercise items across BDI levels
+        const physicalLimitations = [
+            {
+                id: "no_impact",
+                label: "下肢關節不適／避免跳躍與衝擊",
+                desc: "膝蓋、腳踝不適或扁平足疼痛",
+                icon: "fa-shoe-prints",
+                excludedTags: ["impact"]
+            },
+            {
+                id: "no_running",
+                label: "無法長時間跑步或快走",
+                desc: "下肢疲勞、足底不適或肌耐力不足",
+                icon: "fa-person-walking-dashed-line-arrow-right",
+                excludedTags: ["running"]
+            },
+            {
+                id: "no_water",
+                label: "無法進行水上／游泳運動",
+                desc: "皮膚敏感、耳鼻不適、生理期或無泳池",
+                icon: "fa-water",
+                excludedTags: ["water"]
+            },
+            {
+                id: "no_balance",
+                label: "平衡感較弱／避免輪滑或單車",
+                desc: "暈眩、內耳不平衡或擔心跌倒風險",
+                icon: "fa-bicycle",
+                excludedTags: ["balance"]
+            },
+            {
+                id: "no_upper_body",
+                label: "手腕／肩膀／上肢不適",
+                desc: "手腕扭傷、網球肘或肩頸拉傷",
+                icon: "fa-hand-dots",
+                excludedTags: ["upper_body"]
+            },
+            {
+                id: "no_high_cardio",
+                label: "心肺負荷限制／避免高強度劇烈喘氣",
+                desc: "氣喘體質、心悸或醫生建議避免劇烈運動",
+                icon: "fa-lungs",
+                excludedTags: ["high_cardio"]
+            },
+            {
+                id: "no_collision",
+                label: "避免肢體碰撞或團體激烈對抗",
+                desc: "眼鏡族、術後恢復期或避免碰撞受傷",
+                icon: "fa-people-arrows",
+                excludedTags: ["collision"]
+            },
+            {
+                id: "indoor_only",
+                label: "無法外出／需留在室內進行",
+                desc: "對紫外線/空氣過敏、身體虛弱或居家限制",
+                icon: "fa-house-medical",
+                excludedTags: ["outdoor"]
+            }
+        ];
+
+        // Universal Safe / Low-Barrier Pool
+        const universalSafePool = [
+            { name: "椅子坐姿有氧擺臂與抬膝律動（零下肢衝擊、無平衡風險）", tags: ["upper_body"] },
+            { name: "椅子坐姿純下肢踏步與勾腳伸展（免用上肢與手腕）", tags: [] },
+            { name: "室內固定式腳踏車輕鬆踩踏（低衝擊）", tags: ["balance"] },
+            { name: "室內原地無跳躍輕踏步（雙腳不離地、可搭配音樂）", tags: ["running"] },
+            { name: "居家動態伸展與呼吸流瑜伽（低強度、無跳躍）", tags: ["upper_body"] },
+            { name: "平躺／靠牆核心與骨盆呼吸律動（零關節承重）", tags: [] },
+            { name: "彈力帶坐姿上肢推拉與划船有氧", tags: ["upper_body"] },
+            { name: "徒手低衝擊原地節奏擺動與呼吸調節", tags: [] }
+        ];
+
+        // Structured exercise prescriptions per BDI level
+        const prescriptionConfigs = {
+            normal: {
+                badgeClass: "px-4 py-1.5 rounded-full text-xs md:text-sm font-bold text-white bg-emerald-500 shadow-sm mt-2",
+                badgeText: "正常值（0-13分）：保持日常生活活動",
+                title: "情緒狀態良好的陽光少年！☀️",
+                directiveClass: "p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-sm flex items-center gap-2.5",
+                directiveIcon: "fa-solid fa-circle-check text-emerald-600 text-lg",
+                directiveText: "核心建議：請保持現在的日常生活活動即可！",
+                desc: "太棒了！你目前的整體情緒狀態位於正常範圍，沒有明顯的憂鬱困擾。請保持現在的日常生活活動、規律作息與原本喜愛的休閒運動，就能持續維持良好的身心能量！",
+                strategy: "一般青少年／維持日常生活活動",
+                weeklyTarget: 0,
+                exercises: [
+                    { name: "維持日常步行與通勤活動", tags: ["running"] },
+                    { name: "保持原本喜愛的休閒運動", tags: [] },
+                    { name: "假日戶外健行或公園散步", tags: ["outdoor", "running"] },
+                    { name: "課間動態伸展與肩頸放鬆", tags: [] }
+                ],
+                fallbackExercises: [
+                    { name: "維持日常居家伸展與輕鬆活動", tags: [] }
+                ],
+                freq: "維持日常頻率",
+                duration: "依原本生活作息",
+                intensity: "日常舒適強度",
+                period: "持續保持良好生活習慣",
+                advice: "正常值（0–13 分）族群不需額外啟動憂鬱運動干預療程，請保持現在的日常生活活動與規律作息即可。"
+            },
+            mild: {
+                badgeClass: "px-4 py-1.5 rounded-full text-xs md:text-sm font-bold text-white bg-amber-500 shadow-sm mt-2",
+                badgeText: "輕度憂鬱（14-19分）：建議規律運動 8 週",
+                title: "輕度情緒低潮，建議啟動 8 週運動處方 🌤️",
+                directiveClass: "p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-bold text-sm flex items-center gap-2.5",
+                directiveIcon: "fa-solid fa-person-running text-amber-600 text-lg",
+                directiveText: "核心建議：輕度憂鬱區段，要規律運動（執行 8 週運動處方並於 8 週後追蹤）",
+                desc: "你最近感受到了些許壓力、疲累或輕度情緒低落。在這個階段「規律運動」非常有效！建議執行為期 8 週的結合有氧、肌力挑戰與同儕互動運動處方，並在滿 8 週後回來進行後測追蹤變化。",
+                strategy: "輕度憂鬱（有氧或有氧+阻力 8 週干預）",
+                weeklyTarget: 3,
+                exercises: [
+                    { name: "團隊球類（籃球、排球、足球、手球）", tags: ["outdoor", "running", "impact", "collision", "upper_body", "high_cardio"] },
+                    { name: "間歇跳繩挑戰（搭配開合跳）", tags: ["impact", "upper_body", "high_cardio"] },
+                    { name: "游泳、水中有氧與水中慢走", tags: ["water", "upper_body"] },
+                    { name: "雙人羽球、桌球或網球對打", tags: ["upper_body", "impact"] },
+                    { name: "街舞、K-Pop 流行舞團練習", tags: ["impact", "high_cardio"] },
+                    { name: "戶外腳踏車／河濱單車道騎乘", tags: ["outdoor", "balance"] },
+                    { name: "健身房／居家飛輪腳踏車間歇騎乘", tags: ["balance", "high_cardio"] },
+                    { name: "體感運動遊戲（如健身環、Just Dance）", tags: ["impact", "upper_body"] },
+                    { name: "滑板、直排輪或蛇板平衡滑行", tags: ["outdoor", "balance", "impact"] },
+                    { name: "郊山步道健行／校園階梯登高挑戰", tags: ["outdoor", "running", "impact"] },
+                    { name: "雙人節奏快走＋徒手深蹲／靠牆深蹲", tags: ["outdoor", "running"] },
+                    { name: "拳擊有氧（BodyCombat 空擊組合）", tags: ["upper_body", "high_cardio"] },
+                    { name: "室內低衝擊有氧＋彈力帶阻力訓練", tags: ["upper_body"] },
+                    { name: "室內無跳躍核心肌耐力＋踏步循環", tags: ["running"] },
+                    { name: "流瑜伽（Vinyasa Flow）或皮拉提斯", tags: ["upper_body"] }
+                ],
+                fallbackExercises: [
+                    { name: "室內固定式腳踏車間歇騎乘", tags: ["balance"] },
+                    { name: "室內低衝擊有氧＋彈力帶阻力訓練", tags: ["upper_body"] },
+                    { name: "室內無跳躍核心肌耐力＋原地踏步", tags: ["running"] },
+                    { name: "椅子坐姿有氧擺臂與下肢抬膝訓練", tags: ["upper_body"] },
+                    { name: "椅子坐姿下肢阻力與伸展律動", tags: [] }
+                ],
+                freq: "每週 3 次",
+                duration: "75–120 分鐘（或 60–120 分鐘，可分段累積）",
+                intensity: "中等強度",
+                period: "持續 8 週（約 24 次）並進行後測",
+                advice: "Wang et al. (2022)：結合有氧與肌力及同儕互動，提升自我效能感。單次運動時間若覺得較長，可拆分為上、下午或課間分段累積完成，降低執行門檻！"
+            },
+            moderate: {
+                badgeClass: "px-4 py-1.5 rounded-full text-xs md:text-sm font-bold text-white bg-orange-500 shadow-sm mt-2",
+                badgeText: "中度憂鬱（20-28分）：規律運動 ＋ 建議專業轉介",
+                title: "中度情緒負擔，建議「規律運動 ＋ 專業轉介」 🧡",
+                directiveClass: "p-3.5 rounded-2xl bg-orange-50 border border-orange-300 text-orange-950 font-bold text-sm flex items-center gap-2.5",
+                directiveIcon: "fa-solid fa-people-arrows text-orange-600 text-lg",
+                directiveText: "核心建議：中度憂鬱區段，要規律運動（8 週處方），同時建議轉介輔導室或專業評估",
+                desc: "你最近正承受著較明顯的情緒負擔與焦慮感。建議採取雙軌並行：一方面透過 8 週帶有音樂節奏或輕鬆雙人互動的運動打破情緒低潮；另一方面也建議主動聯繫學校輔導室或心理專業人員進行轉介評估。",
+                strategy: "中度憂鬱（混合型／團體運動 ＋ 專業轉介支持）",
+                weeklyTarget: 3,
+                exercises: [
+                    { name: "流行音樂有氧舞蹈（跟跳影片）", tags: ["impact", "high_cardio"] },
+                    { name: "慢跑／間歇跑走訓練（搭配音樂）", tags: ["outdoor", "running", "impact", "high_cardio"] },
+                    { name: "雙人羽球、桌球輕鬆對打", tags: ["upper_body", "impact"] },
+                    { name: "尊巴（Zumba）或有氧拳擊律動", tags: ["impact", "upper_body", "high_cardio"] },
+                    { name: "體感舞蹈遊戲（Just Dance 節奏跟跳）", tags: ["impact"] },
+                    { name: "雙人趣味投籃機／定點投籃練習", tags: ["outdoor", "upper_body"] },
+                    { name: "水中慢走、水中伸展與輕鬆游泳", tags: ["water", "upper_body"] },
+                    { name: "雙人公園／操場節奏快走聊天", tags: ["outdoor", "running"] },
+                    { name: "流行音樂低衝擊律動（無跳躍版跟練）", tags: [] },
+                    { name: "室內固定式腳踏車搭配節奏音樂", tags: ["balance"] },
+                    { name: "動態伸展瑜伽（Dynamic Yoga）", tags: ["upper_body"] },
+                    { name: "居家無跳躍 Tabata 輕有氧（低衝擊版）", tags: ["running"] },
+                    { name: "太極拳或八段錦身心氣功律動", tags: [] }
+                ],
+                fallbackExercises: [
+                    { name: "流行音樂低衝擊律動（無跳躍版跟練）", tags: [] },
+                    { name: "室內固定式腳踏車搭配節奏音樂", tags: ["balance"] },
+                    { name: "太極拳或八段錦身心氣功律動", tags: [] },
+                    { name: "椅子坐姿有氧擺臂與音樂律動", tags: ["upper_body"] },
+                    { name: "椅子坐姿下肢踏步與呼吸伸展", tags: [] }
+                ],
+                freq: "每週 ≥ 3 次",
+                duration: "20–60 分鐘",
+                intensity: "中高強度",
+                period: "先完成 8 週運動後測（完整週期 > 12 週）",
+                advice: "Zhang et al. (2023)、Recchia et al. (2023)：透過音樂節奏與輕度同儕互動打破情緒低潮，並搭配校內輔導或專業心理資源支持。"
+            },
+            severe: {
+                badgeClass: "px-4 py-1.5 rounded-full text-xs md:text-sm font-bold text-white bg-rose-600 shadow-sm mt-2",
+                badgeText: "重度憂鬱（29-63分）：請優先進行專業轉介",
+                title: "重度情緒壓力，請優先尋求專業轉介與陪伴 🫂",
+                directiveClass: "p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-rose-950 font-bold text-sm flex items-center gap-2.5",
+                directiveIcon: "fa-solid fa-hand-holding-medical text-rose-600 text-lg",
+                directiveText: "核心建議：中重度至重度區段，請優先轉介身心科醫師、學校輔導室或撥打 1925 安心專線",
+                desc: "你目前承受的情緒壓力非常沉重，這不是你的錯，請不要獨自硬撐。請務必優先向身心科醫師、學校輔導室或心理諮商師進行專業轉介與治療；下方的低門檻運動僅作為醫療陪伴下的無壓力日常輔助。",
+                strategy: "重度憂鬱（優先醫療與輔導轉介 ＋ 低門檻輔助活動）",
+                weeklyTarget: 4,
+                exercises: [
+                    { name: "節奏快走／散步（戴耳機聽音樂或 Podcast）", tags: ["outdoor", "running"] },
+                    { name: "室內原地超慢跑（微幅墊步）", tags: ["running", "impact"] },
+                    { name: "輕鬆騎乘腳踏車（河濱或社區慢騎）", tags: ["outdoor", "balance"] },
+                    { name: "自然公園森林浴慢走與深呼吸", tags: ["outdoor", "running"] },
+                    { name: "水中漫步與溫水放鬆漂浮", tags: ["water"] },
+                    { name: "室內無跳躍原地輕踏步（雙腳不離地）", tags: ["running"] },
+                    { name: "居家固定式腳踏車輕鬆踩踏", tags: ["balance"] },
+                    { name: "陰瑜伽（Yin Yoga）或睡前舒緩伸展", tags: ["upper_body"] },
+                    { name: "椅子坐姿有氧擺臂與下肢抬膝律動", tags: ["upper_body"] },
+                    { name: "椅子坐姿純下肢踏步與腳踝伸展", tags: [] },
+                    { name: "腹式呼吸搭配全身漸進式肌肉放鬆", tags: [] }
+                ],
+                fallbackExercises: [
+                    { name: "室內無跳躍原地輕踏步（雙腳不離地、搭配Podcast）", tags: ["running"] },
+                    { name: "居家固定式腳踏車輕鬆踩踏", tags: ["balance"] },
+                    { name: "椅子坐姿有氧擺臂與下肢抬膝律動", tags: ["upper_body"] },
+                    { name: "椅子坐姿純下肢踏步與腳踝伸展", tags: [] },
+                    { name: "腹式呼吸搭配全身漸進式肌肉放鬆", tags: [] }
+                ],
+                freq: "每週 4 次（依身體狀況量力而為）",
+                duration: "30 分鐘",
+                intensity: "中等或輕度舒適強度",
+                period: "優先配合專業醫療與輔導轉介",
+                advice: "Wang et al. (2022)：重度憂鬱應以專業醫療與心理轉介為首要核心，運動採「高頻率、短時間、零社交壓力」輔助策略，切勿勉強自己。"
+            }
+        };
+
+        // State Management
+        let testPhase = 'pre'; // 'pre' (前測) | 'post' (後測)
+        let currentQuestionIndex = 0;
+        let answers = new Array(questions.length).fill(null);
+        let isListView = false;
+        let selectedLimitations = new Set();
+        let currentScore = 0;
+
+        // Exercise Check-in State (Persisted in localStorage)
+        let checkinData = {
+            weeklyTarget: 3,
+            totalWeeks: 8,
+            logs: {} // key: "w1_s1" -> value: "2026/12/02"
+        };
+
+        // Post-test Extra State
+        let bsrsAnswers = new Array(bsrsQuestions.length).fill(null);
+        let exerciseStressValue = null;
+        let selectedStressReasons = new Set();
+
+        // Date Formatting Helper
+        function formatDateSlash(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}/${m}/${d}`;
+        }
+
+        function addDays(dateObj, days) {
+            const copy = new Date(dateObj.getTime());
+            copy.setDate(copy.getDate() + days);
+            return copy;
+        }
+
+        // Load Saved Pre-test Record & Check-in Status on Welcome Screen
+        function checkSavedPretestRecord() {
+            const banner = document.getElementById('saved-pretest-banner');
+            if (!banner) return;
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+                const record = JSON.parse(raw);
+                const preDate = new Date(record.timestamp);
+                const now = new Date();
+                const diffDays = Math.max(0, Math.floor((now - preDate) / (1000 * 60 * 60 * 24)));
+                const targetPostDate = addDays(preDate, 56);
+
+                const elapsedEl = document.getElementById('banner-elapsed-text');
+                const summaryEl = document.getElementById('banner-summary-text');
+                const nudgeEl = document.getElementById('banner-reminder-nudge');
+                const checkinBadge = document.getElementById('banner-checkin-badge');
+                const openCheckinBtn = document.getElementById('btn-banner-checkin');
+
+                const needsEx = record.score >= 14;
+                const savedCheckin = record.checkinData || { weeklyTarget: record.score >= 29 ? 4 : 3, totalWeeks: 8, logs: {} };
+                const totalSessions = (savedCheckin.weeklyTarget || 3) * 8;
+                const doneCount = Object.keys(savedCheckin.logs || {}).length;
+                const todayStr = formatDateSlash(now);
+                const checkedInToday = Object.values(savedCheckin.logs || {}).includes(todayStr);
+
+                if (needsEx) {
+                    checkinBadge.classList.remove('hidden');
+                    checkinBadge.innerText = `運動打卡：${doneCount} / ${totalSessions} 次`;
+                    openCheckinBtn.classList.remove('hidden');
+                } else {
+                    checkinBadge.classList.add('hidden');
+                    openCheckinBtn.classList.add('hidden');
+                }
+
+                if (diffDays >= 56 || (needsEx && doneCount >= totalSessions)) {
+                    elapsedEl.innerText = `🎉 已達成 8 週追蹤目標（經過 ${diffDays} 天），請進行後測！`;
+                    nudgeEl.innerHTML = `<i class="fa-solid fa-bell text-rose-500 animate-bounce"></i><span>重要提醒：你已完成 8 週運動週期！請點擊右側「進入 8 週後測」完成 BDI 量表、心情溫度計與運動壓力評估。</span>`;
+                } else {
+                    const remain = 56 - diffDays;
+                    elapsedEl.innerText = `8 週運動進行中（已過 ${diffDays} 天，距滿 8 週還剩 ${remain} 天）`;
+                    if (checkedInToday) {
+                        nudgeEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>今日 (${todayStr}) 已完成運動打卡！繼續保持規律節奏，滿 8 週記得回來做後測喔。</span>`;
+                    } else {
+                        nudgeEl.innerHTML = `<i class="fa-solid fa-bell text-amber-500 animate-bounce"></i><span>今日運動提醒：今天還沒打卡喔！完成運動後點擊「開啟運動打卡」記錄今天的進度。</span>`;
+                    }
+                }
+
+                summaryEl.innerText = `前測日期：${formatDateSlash(preDate)}｜前測得分：${record.score} 分（${record.levelLabel}）｜預計 8 週後測日：${formatDateSlash(targetPostDate)}`;
+                banner.classList.remove('hidden');
+            } catch (e) {
+                banner.classList.add('hidden');
+            }
+        }
+
+        // Open Check-in Board directly from Welcome Screen using saved Pre-test record
+        function openSavedCheckinBoard() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const record = JSON.parse(raw);
+                testPhase = 'pre';
+                currentScore = record.score;
+                if (Array.isArray(record.answers) && record.answers.length === questions.length) {
+                    answers = [...record.answers];
+                } else {
+                    answers = new Array(questions.length).fill(0);
+                    answers[0] = record.score;
+                }
+                if (record.checkinData) {
+                    checkinData = record.checkinData;
+                } else {
+                    checkinData = {
+                        weeklyTarget: currentScore >= 29 ? 4 : 3,
+                        totalWeeks: 8,
+                        logs: {}
+                    };
+                }
+
+                document.getElementById('screen-welcome').classList.add('hidden');
+                document.getElementById('screen-quiz').classList.add('hidden');
+                document.getElementById('screen-post-extra').classList.add('hidden');
+                document.getElementById('screen-result').classList.remove('hidden');
+
+                const phasePill = document.getElementById('result-phase-pill');
+                phasePill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800";
+                phasePill.innerText = "前測基準 & 8 週打卡模式";
+
+                const preDateObj = new Date(record.timestamp);
+                document.getElementById('test-date').innerText = record.dateStr || formatDateSlash(preDateObj);
+
+                animateScoreGauge(currentScore);
+                evaluateDepressionLevel(currentScore);
+                renderEightWeekPlanOrComparison(currentScore, preDateObj);
+                renderPostExtraSummary();
+                renderAnswerBreakdown();
+
+                setTimeout(() => {
+                    const card = document.getElementById('exercise-checkin-card');
+                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 150);
+            } catch (e) {
+                showToast("讀取打卡紀錄失敗，請重新進行評估。", "fa-circle-exclamation text-amber-400");
+            }
+        }
+
+        function quickSwitchToPostTest() {
+            selectTestPhase('post');
+            startAssessment();
+        }
+
+        function switchToPostTestDirectly() {
+            selectTestPhase('post');
+            answers = new Array(questions.length).fill(null);
+            bsrsAnswers = new Array(bsrsQuestions.length).fill(null);
+            exerciseStressValue = null;
+            selectedStressReasons.clear();
+            currentQuestionIndex = 0;
+
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-post-extra').classList.add('hidden');
+            document.getElementById('screen-welcome').classList.add('hidden');
+            startAssessment();
+            showToast("已切換至「8 週後測」階段，請填寫目前狀態！", "fa-clipboard-check text-amber-400");
+        }
+
+        function clearSavedPretest() {
+            if (confirm("確定要清除已儲存的前測基準與運動打卡紀錄嗎？")) {
+                localStorage.removeItem(STORAGE_KEY);
+                checkinData = { weeklyTarget: 3, totalWeeks: 8, logs: {} };
+                checkSavedPretestRecord();
+                showToast("已清除前測基準與打卡紀錄", "fa-circle-check text-emerald-400");
+            }
+        }
+
+        function savePretestRecord(silent = false) {
+            const now = new Date();
+            let levelLabel = "正常值";
+            if (currentScore >= 29) levelLabel = "重度憂鬱";
+            else if (currentScore >= 20) levelLabel = "中度憂鬱";
+            else if (currentScore >= 14) levelLabel = "輕度憂鬱";
+
+            let existingTimestamp = now.getTime();
+            let existingDateStr = formatDateSlash(now);
+            try {
+                const oldRaw = localStorage.getItem(STORAGE_KEY);
+                if (oldRaw) {
+                    const oldRec = JSON.parse(oldRaw);
+                    if (oldRec.score === currentScore && oldRec.timestamp) {
+                        existingTimestamp = oldRec.timestamp;
+                        existingDateStr = oldRec.dateStr || formatDateSlash(new Date(existingTimestamp));
+                    }
+                }
+            } catch (e) {}
+
+            const record = {
+                timestamp: existingTimestamp,
+                dateStr: existingDateStr,
+                score: currentScore,
+                levelLabel: levelLabel,
+                answers: [...answers],
+                checkinData: checkinData
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+                const btnText = document.getElementById('btn-save-pretest-text');
+                if (btnText) btnText.innerText = "已自動儲存前測基準與 8 週打卡進度";
+                if (!silent) {
+                    showToast("已儲存前測基準與打卡進度！8 週後回來點選「後測」即可自動對比前後變化。", "fa-circle-check text-emerald-400");
+                }
+            } catch (e) {
+                if (!silent) {
+                    showToast("瀏覽器限制本機儲存，建議可複製報告或下載行事曆提醒。", "fa-circle-exclamation text-amber-400");
+                }
+            }
+        }
+
+        // Render 8-Week Interactive Exercise Check-in Board
+        function renderExerciseCheckinBoard(score) {
+            const card = document.getElementById('exercise-checkin-card');
+            if (!card) return;
+
+            if (score < 14) {
+                card.classList.add('hidden');
+                return;
+            }
+
+            card.classList.remove('hidden');
+
+            const levelKey = getLevelKey(score);
+            const config = prescriptionConfigs[levelKey];
+            const targetPerWeek = config.weeklyTarget || 3;
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const rec = JSON.parse(raw);
+                    if (rec.checkinData && rec.checkinData.logs) {
+                        checkinData.logs = rec.checkinData.logs;
+                    }
+                }
+            } catch (e) {}
+
+            checkinData.weeklyTarget = targetPerWeek;
+            checkinData.totalWeeks = 8;
+
+            const totalTarget = targetPerWeek * 8;
+            const completedKeys = Object.keys(checkinData.logs);
+            const completedCount = completedKeys.length;
+            const pct = Math.min(100, Math.round((completedCount / totalTarget) * 100));
+
+            document.getElementById('checkin-target-subtitle').innerText =
+                `目標：${config.freq}（8 週共 ${totalTarget} 次），滿 8 週後請回來進行後測！`;
+            document.getElementById('checkin-completed-num').innerText = completedCount;
+            document.getElementById('checkin-total-num').innerText = totalTarget;
+            document.getElementById('checkin-progress-bar').style.width = `${pct}%`;
+
+            let baseDate = new Date();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const rec = JSON.parse(raw);
+                    if (rec.timestamp) baseDate = new Date(rec.timestamp);
+                }
+            } catch (e) {}
+
+            const postTargetDate = addDays(baseDate, 56);
+            const postDateStr = formatDateSlash(postTargetDate);
+            const postTargetEl = document.getElementById('checkin-post-target-date');
+            if (postTargetEl) postTargetEl.innerText = postDateStr;
+
+            const todayStr = formatDateSlash(new Date());
+            const checkedInToday = Object.values(checkinData.logs).includes(todayStr);
+            const diffDays = Math.max(0, Math.floor((new Date() - baseDate) / (1000 * 60 * 60 * 24)));
+
+            const statusPill = document.getElementById('checkin-status-pill');
+            const reminderTitle = document.getElementById('checkin-reminder-title');
+            const reminderDesc = document.getElementById('checkin-reminder-desc');
+            const reminderIcon = document.getElementById('checkin-reminder-icon');
+
+            if (completedCount >= totalTarget || diffDays >= 56) {
+                statusPill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900";
+                statusPill.innerText = "🎉 已達 8 週目標，請進行後測！";
+                reminderTitle.innerText = "恭喜達成 8 週運動週期！現在請進行「8 週後測」";
+                reminderDesc.innerHTML = `你已完成 8 週運動干預（累計 ${completedCount}/${totalTarget} 次），請點擊右側<strong>「前往 8 週後測」</strong>完成 BDI 量表、心情溫度計與運動壓力評估！`;
+                reminderIcon.className = "fa-solid fa-trophy animate-bounce";
+            } else if (checkedInToday) {
+                statusPill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+                statusPill.innerText = "今日已打卡 ✓";
+                reminderTitle.innerText = `太棒了！今日（${todayStr}）運動打卡已完成`;
+                reminderDesc.innerHTML = `持續保持規律節奏！預計滿 8 週後測日為 <strong>${postDateStr}</strong>（還差 ${totalTarget - completedCount} 次打卡達成全滿貫）。`;
+                reminderIcon.className = "fa-solid fa-circle-check";
+            } else {
+                statusPill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800";
+                statusPill.innerText = "進行中 • 今日待打卡";
+                reminderTitle.innerText = "運動與後測雙重提醒已啟動！";
+                reminderDesc.innerHTML = `今天完成運動後，請點擊下方對應週次的「打卡格」紀錄；滿 8 週（預計 <strong>${postDateStr}</strong>）時請回來點選「前往 8 週後測」。`;
+                reminderIcon.className = "fa-solid fa-bell animate-bounce";
+            }
+
+            const lastDateEl = document.getElementById('checkin-last-date-text');
+            if (completedKeys.length > 0) {
+                const dates = Object.values(checkinData.logs);
+                lastDateEl.innerText = `最近一次打卡：${dates[dates.length - 1]}`;
+            } else {
+                lastDateEl.innerText = "尚未有打卡紀錄";
+            }
+
+            const grid = document.getElementById('checkin-weeks-grid');
+            grid.innerHTML = '';
+
+            for (let w = 1; w <= 8; w++) {
+                let weekDone = 0;
+                for (let s = 1; s <= targetPerWeek; s++) {
+                    if (checkinData.logs[`w${w}_s${s}`]) weekDone++;
+                }
+                const isWeekComplete = weekDone === targetPerWeek;
+
+                const weekCard = document.createElement('div');
+                weekCard.className = `rounded-2xl p-3.5 border transition-all ${
+                    isWeekComplete
+                        ? 'bg-emerald-50/80 border-emerald-300 shadow-sm'
+                        : 'bg-slate-50/80 border-slate-200/80'
+                }`;
+
+                let slotsHtml = '';
+                for (let s = 1; s <= targetPerWeek; s++) {
+                    const key = `w${w}_s${s}`;
+                    const loggedDate = checkinData.logs[key];
+                    const isChecked = Boolean(loggedDate);
+
+                    slotsHtml += `
+                        <button type="button" onclick="toggleExerciseCheckin('${key}')"
+                            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                                isChecked
+                                    ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-brand-400 hover:bg-brand-50/50'
+                            }">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid ${isChecked ? 'fa-circle-check text-emerald-200' : 'fa-regular fa-circle text-slate-300'}"></i>
+                                <span>第 ${s} 次運動</span>
+                            </span>
+                            <span class="text-[11px] ${isChecked ? 'text-teal-100' : 'text-slate-400'}">
+                                ${isChecked ? loggedDate.slice(5) : '點擊打卡'}
+                            </span>
+                        </button>
+                    `;
+                }
+
+                weekCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-black ${isWeekComplete ? 'text-emerald-800' : 'text-slate-700'}">
+                            第 ${w} 週 ${w === 8 ? '🏁' : ''}
+                        </span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                            isWeekComplete ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
+                        }">
+                            ${weekDone}/${targetPerWeek} 次
+                        </span>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${slotsHtml}
+                    </div>
+                `;
+                grid.appendChild(weekCard);
+            }
+        }
+
+        function toggleExerciseCheckin(slotKey) {
+            const todayStr = formatDateSlash(new Date());
+            if (checkinData.logs[slotKey]) {
+                delete checkinData.logs[slotKey];
+                showToast("已取消該次運動打卡紀錄", "fa-rotate-left text-amber-400");
+            } else {
+                checkinData.logs[slotKey] = todayStr;
+                const totalTarget = checkinData.weeklyTarget * 8;
+                const doneCount = Object.keys(checkinData.logs).length;
+                if (doneCount >= totalTarget) {
+                    showToast("🎉 太厲害了！你已完成全部 8 週運動打卡，記得進行「8 週後測」喔！", "fa-trophy text-amber-400");
+                } else {
+                    showToast(`🔥 運動打卡成功（${todayStr}）！目前累計 ${doneCount}/${totalTarget} 次`, "fa-circle-check text-emerald-400");
+                }
+            }
+
+            if (testPhase === 'pre') {
+                savePretestRecord(true);
+            }
+            renderExerciseCheckinBoard(currentScore);
+        }
+
+        // Download Combined .ics Calendar with Weekly Exercise Reminders + 8-Week Post-Test Reminder
+        function downloadFullReminderCalendar() {
+            const now = new Date();
+            const timeInput = document.getElementById('reminder-time-input');
+            const timeVal = (timeInput && timeInput.value) ? timeInput.value : '17:00';
+            const [hh, mm] = timeVal.split(':').map(v => String(v || '00').padStart(2, '0'));
+
+            const pad = n => String(n).padStart(2, '0');
+            const formatYMD = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+
+            const firstExDate = addDays(now, 1);
+            const firstExStart = `${formatYMD(firstExDate)}T${hh}${mm}00`;
+            const endHour = String(Math.min(23, parseInt(hh, 10) + 1)).padStart(2, '0');
+            const firstExEnd = `${formatYMD(firstExDate)}T${endHour}${mm}00`;
+
+            const levelKey = getLevelKey(currentScore);
+            const cfg = prescriptionConfigs[levelKey];
+            const weeklyFreq = cfg.weeklyTarget || 3;
+            const totalSessions = weeklyFreq * 8;
+            const rruleDays = weeklyFreq >= 4 ? "MO,WE,FR,SU" : "MO,WE,FR";
+
+            const targetPostDate = addDays(now, 56);
+            const postYmd = formatYMD(targetPostDate);
+            const nowStamp = `${formatYMD(now)}T090000`;
+
+            const icsContent = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Youth BDI 8-Week Exercise & Post-Test Tracker//TW",
+                "CALSCALE:GREGORIAN",
+                "BEGIN:VEVENT",
+                `UID:bdi-exercise-routine-${now.getTime()}@youth-health`,
+                `DTSTAMP:${nowStamp}`,
+                `DTSTART:${firstExStart}`,
+                `DTEND:${firstExEnd}`,
+                `RRULE:FREQ=WEEKLY;COUNT=${totalSessions};BYDAY=${rruleDays}`,
+                "SUMMARY:🏃‍♂️【青少年運動能量處方】今日運動與打卡提醒",
+                `DESCRIPTION:該起來動一動囉！依據你的 BDI 評估（${cfg.freq}、單次 ${cfg.duration}），完成後別忘了回到系統點擊「運動打卡」紀錄進度！`,
+                "BEGIN:VALARM",
+                "TRIGGER:-PT15M",
+                "ACTION:DISPLAY",
+                "DESCRIPTION:15 分鐘後開始今日運動處方，記得打卡喔！",
+                "END:VALARM",
+                "END:VEVENT",
+                "BEGIN:VEVENT",
+                `UID:bdi-8week-posttest-${now.getTime()}@youth-health`,
+                `DTSTAMP:${nowStamp}`,
+                `DTSTART;VALUE=DATE:${postYmd}`,
+                `DTEND;VALUE=DATE:${postYmd}`,
+                "SUMMARY:📋【滿8週重要提醒】青少年 BDI 運動後測（含心情溫度計與運動壓力）",
+                `DESCRIPTION:你已於 ${formatDateSlash(now)} 完成前測（得分 ${currentScore} 分）。經過 8 週運動干預後，今天請開啟量表網頁點選「後測」，完成 BDI-II、心情溫度計與運動壓力評估！`,
+                "BEGIN:VALARM",
+                "TRIGGER:PT9H",
+                "ACTION:DISPLAY",
+                "DESCRIPTION:滿 8 週囉！今天請回來做 BDI 運動後測、心情溫度計與運動壓力評估。",
+                "END:VALARM",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n");
+
+            const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `青少年8週運動打卡與後測提醒_${postYmd}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`已下載整合行事曆（含 ${timeVal} 運動提醒＋滿 8 週後測通知）！`, "fa-calendar-check text-emerald-400");
+        }
+
+        // Select Pre-test or Post-test Phase
+        function selectTestPhase(phase) {
+            testPhase = phase;
+            const btnPre = document.getElementById('phase-btn-pre');
+            const btnPost = document.getElementById('phase-btn-post');
+            const radioPre = document.getElementById('phase-radio-pre');
+            const radioPost = document.getElementById('phase-radio-post');
+            const startText = document.getElementById('btn-start-text');
+            const welcomePill = document.getElementById('welcome-phase-pill');
+
+            if (phase === 'pre') {
+                btnPre.className = "text-left p-4 rounded-2xl border-2 border-brand-500 bg-brand-50/90 shadow-sm transition-all cursor-pointer flex items-start gap-3";
+                radioPre.className = "w-5 h-5 rounded-full border-2 border-brand-600 bg-brand-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5";
+                radioPre.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>';
+
+                btnPost.className = "text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-warm-400 hover:bg-warm-50/40 transition-all cursor-pointer flex items-start gap-3";
+                radioPost.className = "w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center flex-shrink-0 mt-0.5";
+                radioPost.innerHTML = '';
+
+                if (startText) startText.innerText = "開始「前測」自我評估";
+                if (welcomePill) welcomePill.innerText = "目前選擇：前測";
+            } else {
+                btnPost.className = "text-left p-4 rounded-2xl border-2 border-warm-500 bg-warm-50/90 shadow-sm transition-all cursor-pointer flex items-start gap-3";
+                radioPost.className = "w-5 h-5 rounded-full border-2 border-warm-500 bg-warm-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5";
+                radioPost.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>';
+
+                btnPre.className = "text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/40 transition-all cursor-pointer flex items-start gap-3";
+                radioPre.className = "w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center flex-shrink-0 mt-0.5";
+                radioPre.innerHTML = '';
+
+                if (startText) startText.innerText = "開始「8 週後測」自我評估";
+                if (welcomePill) welcomePill.innerText = "目前選擇：後測（含溫度計與壓力評估）";
+            }
+        }
+
+        // Show Toast Notification
+        function showToast(msg, iconClass = "fa-circle-info text-amber-400") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = msg;
+            toastIcon.className = `fa-solid ${iconClass} text-xl`;
+
+            toast.classList.remove('translate-y-[-100px]', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-[-100px]', 'opacity-0', 'pointer-events-none');
+            }, 3500);
+        }
+
+        // Start Assessment
+        function startAssessment() {
+            const welcome = document.getElementById('screen-welcome');
+            const quiz = document.getElementById('screen-quiz');
+            const phaseBadge = document.getElementById('quiz-phase-badge');
+            const listSubmitText = document.getElementById('list-submit-btn-text');
+
+            if (testPhase === 'pre') {
+                phaseBadge.className = "bg-teal-600 text-white px-2.5 py-0.5 rounded-full font-bold text-xs";
+                phaseBadge.innerText = "前測階段";
+                if (listSubmitText) listSubmitText.innerText = "送出並檢視前測報告";
+            } else {
+                phaseBadge.className = "bg-warm-500 text-white px-2.5 py-0.5 rounded-full font-bold text-xs";
+                phaseBadge.innerText = "8 週後測階段";
+                if (listSubmitText) listSubmitText.innerText = "下一步：心情溫度計與運動壓力";
+            }
+
+            if (welcome) welcome.classList.add('hidden');
+            if (quiz) quiz.classList.remove('hidden');
+            renderSingleQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render Single Question Card Mode
+        function renderSingleQuestion() {
+            const q = questions[currentQuestionIndex];
+            const total = questions.length;
+            const progressPct = Math.round(((currentQuestionIndex + 1) / total) * 100);
+
+            document.getElementById('progress-text').innerText = `第 ${currentQuestionIndex + 1} / ${total} 題`;
+            document.getElementById('question-category-tag').innerText = q.category;
+            document.getElementById('progress-percent').innerText = `${progressPct}%`;
+            document.getElementById('progress-bar-fill').style.width = `${progressPct}%`;
+
+            document.getElementById('q-sub-title').innerText = `項目 ${String(q.id).padStart(2, '0')} • ${q.category}`;
+            document.getElementById('q-title').innerText = q.title;
+            document.getElementById('q-icon').innerHTML = `<i class="fa-solid ${q.icon}"></i>`;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const selectedScore = answers[currentQuestionIndex];
+
+            q.options.forEach(opt => {
+                const isSelected = selectedScore === opt.score;
+                const optBtn = document.createElement('button');
+                optBtn.type = 'button';
+                optBtn.className = `w-full text-left p-4 rounded-2xl border-2 transition-all duration-200 flex items-start gap-3 cursor-pointer ${
+                    isSelected 
+                        ? 'border-brand-500 bg-brand-50/80 text-brand-900 shadow-sm font-semibold' 
+                        : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50 text-slate-700'
+                }`;
+
+                optBtn.onclick = () => selectOption(opt.score);
+
+                optBtn.innerHTML = `
+                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                        isSelected ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-300 bg-white'
+                    }">
+                        ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : `<span class="text-xs text-slate-400 font-bold">${opt.score}</span>`}
+                    </div>
+                    <div class="flex-grow text-sm md:text-base leading-relaxed">
+                        ${opt.text}
+                    </div>
+                `;
+                optionsContainer.appendChild(optBtn);
+            });
+
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+
+            const isLast = currentQuestionIndex === total - 1;
+            if (isLast) {
+                document.getElementById('btn-next-text').innerText = testPhase === 'post' ? '下一步：心情溫度計' : '完成並檢視結果';
+                document.getElementById('btn-next-icon').className = testPhase === 'post' ? 'fa-solid fa-arrow-right' : 'fa-solid fa-check';
+            } else {
+                document.getElementById('btn-next-text').innerText = '下一題';
+                document.getElementById('btn-next-icon').className = 'fa-solid fa-chevron-right';
+            }
+        }
+
+        // Option Selection Handler
+        function selectOption(score) {
+            answers[currentQuestionIndex] = score;
+            renderSingleQuestion();
+            updateListViewAnswers();
+
+            setTimeout(() => {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    renderSingleQuestion();
+                }
+            }, 250);
+        }
+
+        // Previous Question
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderSingleQuestion();
+            }
+        }
+
+        // Next Question or Finish
+        function nextQuestion() {
+            if (answers[currentQuestionIndex] === null) {
+                showToast("請選擇一個選項後再繼續喔！", "fa-circle-exclamation text-amber-400");
+                return;
+            }
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderSingleQuestion();
+            } else {
+                handleBdiComplete();
+            }
+        }
+
+        // Validate 21 BDI items and route to Post-Extra or Final Result
+        function handleBdiComplete() {
+            const unansweredIndex = answers.findIndex(a => a === null);
+            if (unansweredIndex !== -1) {
+                currentQuestionIndex = unansweredIndex;
+                renderSingleQuestion();
+                showToast(`您第 ${unansweredIndex + 1} 題尚未回答，請完成評估。`, "fa-triangle-exclamation text-amber-500");
+                if (isListView) {
+                    const elem = document.getElementById(`list-q-${unansweredIndex}`);
+                    if (elem) elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            if (testPhase === 'post') {
+                document.getElementById('screen-quiz').classList.add('hidden');
+                document.getElementById('screen-post-extra').classList.remove('hidden');
+                renderBsrsQuestions();
+                renderExerciseStressSection();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                calculateAndShowResult();
+            }
+        }
+
+        function backToBdiFromExtra() {
+            document.getElementById('screen-post-extra').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render Mood Thermometer (BSRS-5)
+        function renderBsrsQuestions() {
+            const container = document.getElementById('bsrs-questions-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            bsrsQuestions.forEach((bq, idx) => {
+                const block = document.createElement('div');
+                block.className = bq.isMain
+                    ? 'p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3'
+                    : 'p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-3';
+
+                let buttonsHtml = '';
+                bsrsScaleLabels.forEach(scale => {
+                    const isSelected = bsrsAnswers[idx] === scale.score;
+                    buttonsHtml += `
+                        <button type="button" onclick="selectBsrsOption(${idx}, ${scale.score})"
+                            class="px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                                isSelected
+                                    ? (bq.isMain ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-rose-600 text-white border-rose-600 shadow-sm')
+                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }">
+                            ${scale.label}
+                        </button>
+                    `;
+                });
+
+                block.innerHTML = `
+                    <div class="font-bold text-sm md:text-base ${bq.isMain ? 'text-slate-800' : 'text-rose-800'}">
+                        ${bq.isMain ? `${bq.id}. ${bq.text}` : bq.text}
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${buttonsHtml}
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+
+            updateBsrsLiveScore();
+        }
+
+        function selectBsrsOption(qIdx, score) {
+            bsrsAnswers[qIdx] = score;
+            renderBsrsQuestions();
+        }
+
+        function updateBsrsLiveScore() {
+            const mainScore = bsrsAnswers.slice(0, 5).reduce((sum, v) => sum + (v || 0), 0);
+            const liveEl = document.getElementById('bsrs-live-score');
+            if (liveEl) liveEl.innerText = mainScore;
+        }
+
+        // Render Exercise Stress Section
+        function renderExerciseStressSection() {
+            const container = document.getElementById('exercise-stress-options');
+            if (!container) return;
+            container.innerHTML = '';
+
+            exerciseStressLevels.forEach(opt => {
+                const isSelected = exerciseStressValue === opt.value;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectExerciseStress(opt.value);
+                btn.className = `text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3 ${
+                    isSelected
+                        ? 'border-warm-500 bg-warm-50/90 shadow-sm'
+                        : 'border-slate-100 bg-slate-50/60 hover:border-slate-200 hover:bg-slate-50'
+                }`;
+
+                btn.innerHTML = `
+                    <i class="fa-solid ${opt.icon} text-2xl mt-0.5"></i>
+                    <div>
+                        <div class="font-bold text-slate-800 text-sm">${opt.badge}</div>
+                        <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">${opt.title}</div>
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+
+            const reasonsBox = document.getElementById('stress-reasons-box');
+            const reasonsList = document.getElementById('stress-reasons-list');
+            if (exerciseStressValue !== null && exerciseStressValue > 0) {
+                reasonsBox.classList.remove('hidden');
+                reasonsList.innerHTML = '';
+                exerciseStressReasons.forEach(reason => {
+                    const checked = selectedStressReasons.has(reason);
+                    const label = document.createElement('label');
+                    label.className = `flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                        checked ? 'bg-amber-200/70 border-amber-400 font-bold text-amber-950' : 'bg-white border-amber-100 text-slate-700 hover:bg-amber-50'
+                    }`;
+                    label.innerHTML = `
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleStressReason('${reason}')" class="accent-amber-600 rounded">
+                        <span>${reason}</span>
+                    `;
+                    reasonsList.appendChild(label);
+                });
+            } else if (reasonsBox) {
+                reasonsBox.classList.add('hidden');
+            }
+        }
+
+        function selectExerciseStress(val) {
+            exerciseStressValue = val;
+            if (val === 0) selectedStressReasons.clear();
+            renderExerciseStressSection();
+        }
+
+        function toggleStressReason(reason) {
+            if (selectedStressReasons.has(reason)) {
+                selectedStressReasons.delete(reason);
+            } else {
+                selectedStressReasons.add(reason);
+            }
+            renderExerciseStressSection();
+        }
+
+        function submitPostExtraAndShowResult() {
+            const missingBsrs = bsrsAnswers.findIndex(a => a === null);
+            if (missingBsrs !== -1) {
+                const label = missingBsrs < 5 ? `心情溫度計第 ${missingBsrs + 1} 題` : "心情溫度計附加題";
+                showToast(`請先完成「${label}」喔！`, "fa-triangle-exclamation text-amber-400");
+                return;
+            }
+            if (exerciseStressValue === null) {
+                showToast("請選擇「這 8 週進行運動時是否會感到有壓力」的選項喔！", "fa-triangle-exclamation text-amber-400");
+                return;
+            }
+
+            document.getElementById('screen-post-extra').classList.add('hidden');
+            calculateAndShowResult();
+        }
+
+        // Toggle View Mode (Card View vs List View)
+        function toggleViewMode() {
+            isListView = !isListView;
+            const singleCard = document.getElementById('single-card-mode');
+            const listCard = document.getElementById('list-mode');
+            const toggleText = document.getElementById('toggle-mode-text');
+
+            if (isListView) {
+                singleCard.classList.add('hidden');
+                listCard.classList.remove('hidden');
+                toggleText.innerText = '切換單卡模式';
+                updateListViewAnswers();
+            } else {
+                singleCard.classList.remove('hidden');
+                listCard.classList.add('hidden');
+                toggleText.innerText = '切換全覽模式';
+                renderSingleQuestion();
+            }
+        }
+
+        // Render List View Questions
+        function renderListQuestions() {
+            const container = document.getElementById('all-questions-list');
+            container.innerHTML = '';
+
+            questions.forEach((q, qIndex) => {
+                const qBlock = document.createElement('div');
+                qBlock.className = 'bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-3';
+                qBlock.id = `list-q-${qIndex}`;
+
+                let optionsHtml = '';
+                q.options.forEach(opt => {
+                    optionsHtml += `
+                        <label onclick="selectListOption(${qIndex}, ${opt.score})" class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer transition-colors">
+                            <input type="radio" name="list-q-radio-${qIndex}" value="${opt.score}" ${answers[qIndex] === opt.score ? 'checked' : ''} class="mt-1 accent-teal-600">
+                            <span class="text-sm text-slate-700">${opt.text}</span>
+                        </label>
+                    `;
+                });
+
+                qBlock.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-bold">Q${q.id}</span>
+                        <h4 class="font-bold text-slate-800 text-base">${q.title}</h4>
+                    </div>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                `;
+                container.appendChild(qBlock);
+            });
+        }
+
+        function selectListOption(qIndex, score) {
+            answers[qIndex] = score;
+            updateListViewAnswers();
+        }
+
+        function updateListViewAnswers() {
+            const completedCount = answers.filter(a => a !== null).length;
+            document.getElementById('list-completed-count').innerText = completedCount;
+
+            questions.forEach((q, qIndex) => {
+                const radios = document.getElementsByName(`list-q-radio-${qIndex}`);
+                radios.forEach(r => {
+                    r.checked = (parseInt(r.value) === answers[qIndex]);
+                });
+            });
+        }
+
+        // Render Physical Limitation Checkboxes
+        function renderExclusionCheckboxes() {
+            const container = document.getElementById('exclusion-checkboxes');
+            if (!container) return;
+            container.innerHTML = '';
+
+            physicalLimitations.forEach(lim => {
+                const isChecked = selectedLimitations.has(lim.id);
+                const label = document.createElement('label');
+                label.className = `flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all select-none ${
+                    isChecked
+                        ? 'bg-amber-400/25 border-amber-300 text-white shadow-sm'
+                        : 'bg-white/5 border-white/15 hover:bg-white/15 text-brand-50'
+                }`;
+
+                label.innerHTML = `
+                    <input type="checkbox" value="${lim.id}" ${isChecked ? 'checked' : ''}
+                           onchange="toggleLimitation('${lim.id}')"
+                           class="mt-1 w-4 h-4 rounded accent-amber-400 cursor-pointer flex-shrink-0">
+                    <div class="text-xs leading-snug">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <i class="fa-solid ${lim.icon} text-warm-200"></i>
+                            <span>${lim.label}</span>
+                        </div>
+                        <div class="text-[11px] text-brand-100/85 mt-0.5">${lim.desc}</div>
+                    </div>
+                `;
+                container.appendChild(label);
+            });
+
+            const clearBtn = document.getElementById('btn-clear-exclusions');
+            if (clearBtn) {
+                if (selectedLimitations.size > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        function toggleLimitation(limId) {
+            if (selectedLimitations.has(limId)) {
+                selectedLimitations.delete(limId);
+            } else {
+                selectedLimitations.add(limId);
+            }
+            renderExclusionCheckboxes();
+            updateFilteredExercises();
+        }
+
+        function clearExerciseExclusions() {
+            selectedLimitations.clear();
+            renderExclusionCheckboxes();
+            updateFilteredExercises();
+            showToast("已恢復顯示所有推薦運動項目", "fa-circle-check text-emerald-400");
+        }
+
+        function getLevelKey(score) {
+            if (score <= 13) return 'normal';
+            if (score <= 19) return 'mild';
+            if (score <= 28) return 'moderate';
+            return 'severe';
+        }
+
+        function filterByExcludedTags(exerciseList, excludedTags) {
+            if (!excludedTags || excludedTags.size === 0) return exerciseList;
+            return exerciseList.filter(ex => {
+                const tags = ex.tags || [];
+                return !tags.some(tag => excludedTags.has(tag));
+            });
+        }
+
+        function updateFilteredExercises() {
+            const levelKey = getLevelKey(currentScore);
+            const config = prescriptionConfigs[levelKey];
+
+            const excludedTags = new Set();
+            const activeLimitationLabels = [];
+            physicalLimitations.forEach(lim => {
+                if (selectedLimitations.has(lim.id)) {
+                    activeLimitationLabels.push(lim.label);
+                    lim.excludedTags.forEach(t => excludedTags.add(t));
+                }
+            });
+
+            const suitablePrimary = filterByExcludedTags(config.exercises, excludedTags);
+
+            const exTypeList = document.getElementById('ex-type-list');
+            const exCountText = document.getElementById('ex-count-text');
+            const filterBadge = document.getElementById('ex-filter-badge');
+            const altBox = document.getElementById('ex-alternative-box');
+            const altText = document.getElementById('ex-alternative-text');
+
+            exTypeList.innerHTML = '';
+
+            if (excludedTags.size === 0) {
+                filterBadge.className = "text-[11px] bg-emerald-400/25 text-emerald-100 border border-emerald-300/30 px-2.5 py-0.5 rounded-full font-semibold";
+                filterBadge.innerText = "目前無身體限制，顯示全部推薦項目";
+                altBox.classList.add('hidden');
+                if (exCountText) exCountText.innerText = config.exercises.length;
+
+                config.exercises.forEach(ex => {
+                    exTypeList.appendChild(createExercisePill(ex.name, false));
+                });
+            } else if (suitablePrimary.length > 0) {
+                filterBadge.className = "text-[11px] bg-amber-400/30 text-warm-100 border border-amber-300/40 px-2.5 py-0.5 rounded-full font-semibold";
+                filterBadge.innerText = `已排除 ${selectedLimitations.size} 項身體限制，保留最適合項目`;
+                altBox.classList.add('hidden');
+                if (exCountText) exCountText.innerText = suitablePrimary.length;
+
+                suitablePrimary.forEach(ex => {
+                    exTypeList.appendChild(createExercisePill(ex.name, false));
+                });
+            } else {
+                const filteredFallbacks = filterByExcludedTags(config.fallbackExercises || [], excludedTags);
+                const existingNames = new Set(filteredFallbacks.map(item => item.name));
+                const filteredUniversal = filterByExcludedTags(universalSafePool, excludedTags)
+                    .filter(item => !existingNames.has(item.name));
+
+                const finalSafeList = [...filteredFallbacks, ...filteredUniversal];
+
+                filterBadge.className = "text-[11px] bg-rose-400/30 text-rose-100 border border-rose-300/40 px-2.5 py-0.5 rounded-full font-semibold";
+                filterBadge.innerText = "已嚴格排除受限項目，切換為低負擔安全處方";
+                if (exCountText) exCountText.innerText = finalSafeList.length;
+
+                finalSafeList.forEach(ex => {
+                    exTypeList.appendChild(createExercisePill(ex.name, true));
+                });
+
+                altBox.classList.remove('hidden');
+                altText.innerText = `由於你勾選了「${activeLimitationLabels.join('、')}」，系統已將所有衝突的運動項目完全排除，並從安全運動庫中為你篩選出 ${finalSafeList.length} 項零衝突、低負擔的替代方案，請量力而為、循序漸進！`;
+            }
+        }
+
+        function createExercisePill(name, isFallback) {
+            const span = document.createElement('span');
+            span.className = isFallback
+                ? "inline-flex items-center gap-2 bg-warm-400/25 border border-warm-300/50 text-white px-3.5 py-2 rounded-xl text-sm md:text-base font-bold shadow-sm"
+                : "inline-flex items-center gap-2 bg-white/20 border border-white/25 text-white px-3.5 py-2 rounded-xl text-sm md:text-base font-bold shadow-sm";
+            span.innerHTML = `<i class="fa-solid ${isFallback ? 'fa-heart-circle-check text-warm-200' : 'fa-circle-check text-emerald-300'}"></i><span>${name}</span>`;
+            return span;
+        }
+
+        // Calculate Score & Show Results
+        function calculateAndShowResult() {
+            const totalScore = answers.reduce((sum, val) => sum + (val || 0), 0);
+            currentScore = totalScore;
+            
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-post-extra').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const phasePill = document.getElementById('result-phase-pill');
+            if (testPhase === 'post') {
+                phasePill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-warm-100 text-warm-800";
+                phasePill.innerText = "8 週後測報告";
+            } else {
+                phasePill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800";
+                phasePill.innerText = "前測報告";
+            }
+
+            const now = new Date();
+            document.getElementById('test-date').innerText = `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
+
+            if (testPhase === 'pre' && totalScore >= 14) {
+                const levelKey = getLevelKey(totalScore);
+                checkinData.weeklyTarget = prescriptionConfigs[levelKey].weeklyTarget || 3;
+                savePretestRecord(true);
+            }
+
+            animateScoreGauge(totalScore);
+            evaluateDepressionLevel(totalScore);
+            renderEightWeekPlanOrComparison(totalScore, now);
+            renderPostExtraSummary();
+            renderAnswerBreakdown();
+        }
+
+        function renderEightWeekPlanOrComparison(score, nowDate) {
+            const planCard = document.getElementById('eight-week-plan-card');
+            const compCard = document.getElementById('pre-post-comparison-card');
+
+            if (testPhase === 'pre') {
+                compCard.classList.add('hidden');
+                if (score >= 14 && score <= 28) {
+                    planCard.classList.remove('hidden');
+                    const postTarget = addDays(nowDate, 56);
+                    document.getElementById('plan-pre-date').innerText = formatDateSlash(nowDate);
+                    document.getElementById('plan-pre-score').innerText = `前測得分：${score} 分（${score >= 20 ? '中度憂鬱' : '輕度憂鬱'}）`;
+                    document.getElementById('plan-post-date').innerText = formatDateSlash(postTarget);
+
+                    const levelKey = getLevelKey(score);
+                    const cfg = prescriptionConfigs[levelKey];
+                    document.getElementById('plan-weekly-goal').innerText = `${cfg.freq}、單次 ${cfg.duration}`;
+                    document.getElementById('btn-save-pretest-text').innerText = "已自動儲存前測基準與 8 週打卡進度";
+                } else {
+                    planCard.classList.add('hidden');
+                }
+            } else {
+                planCard.classList.add('hidden');
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        compCard.classList.add('hidden');
+                        return;
+                    }
+                    const record = JSON.parse(raw);
+                    const preDate = new Date(record.timestamp);
+                    const diffDays = Math.max(0, Math.floor((nowDate - preDate) / (1000 * 60 * 60 * 24)));
+                    const diffWeeks = (diffDays / 7).toFixed(1);
+                    const scoreDiff = record.score - score;
+
+                    const doneLogs = record.checkinData && record.checkinData.logs ? Object.keys(record.checkinData.logs).length : 0;
+                    const targetLogs = (record.checkinData && record.checkinData.weeklyTarget ? record.checkinData.weeklyTarget : 3) * 8;
+
+                    compCard.classList.remove('hidden');
+                    document.getElementById('comp-duration-badge').innerText = `間隔 ${diffDays} 天（約 ${diffWeeks} 週）｜累計打卡 ${doneLogs}/${targetLogs} 次`;
+                    document.getElementById('comp-pre-score').innerText = `${record.score} 分`;
+                    document.getElementById('comp-pre-date').innerText = `${record.dateStr}（${record.levelLabel}）`;
+                    document.getElementById('comp-post-score').innerText = `${score} 分`;
+                    document.getElementById('comp-post-date').innerText = formatDateSlash(nowDate);
+
+                    const diffBox = document.getElementById('comp-diff-box');
+                    const diffNum = document.getElementById('comp-diff-num');
+                    const diffTag = document.getElementById('comp-diff-tag');
+                    const compDesc = document.getElementById('comp-summary-desc');
+
+                    if (scoreDiff > 0) {
+                        diffBox.className = "bg-emerald-50 rounded-2xl p-4 border border-emerald-200 text-center";
+                        diffNum.className = "text-2xl font-black text-emerald-700 my-1 block";
+                        diffNum.innerText = `下降 ${scoreDiff} 分 ↓`;
+                        diffTag.innerText = "憂鬱困擾明顯減輕！";
+                        compDesc.innerText = `太棒了！經過這段期間的運動干預（累計運動打卡 ${doneLogs} 次）後，你的 BDI-II 憂鬱分數從前測的 ${record.score} 分下降至後測的 ${score} 分（進步了 ${scoreDiff} 分），顯示規律身體活動對你的情緒調適帶來正向幫助！`;
+                    } else if (scoreDiff === 0) {
+                        diffBox.className = "bg-amber-50 rounded-2xl p-4 border border-amber-200 text-center";
+                        diffNum.className = "text-2xl font-black text-amber-700 my-1 block";
+                        diffNum.innerText = "維持 0 分變化";
+                        diffTag.innerText = "情緒狀態保持穩定";
+                        compDesc.innerText = `你的 BDI-II 分數維持在 ${score} 分（累計運動打卡 ${doneLogs} 次），沒有進一步惡化。建議結合下方「運動壓力回饋」微調運動強度或項目，並持續與師長、輔導室保持聯繫。`;
+                    } else {
+                        diffBox.className = "bg-rose-50 rounded-2xl p-4 border border-rose-200 text-center";
+                        diffNum.className = "text-2xl font-black text-rose-700 my-1 block";
+                        diffNum.innerText = `上升 ${Math.abs(scoreDiff)} 分 ↑`;
+                        diffTag.innerText = "建議進行專業轉介評估";
+                        compDesc.innerText = `我們注意到你的分數較前測增加了 ${Math.abs(scoreDiff)} 分，近期可能面臨較大的課業、生活或運動壓力。請不要獨自硬撐，建議主動轉介學校輔導室、心理師或身心科醫師進行評估支持。`;
+                    }
+                } catch (e) {
+                    compCard.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderPostExtraSummary() {
+            const card = document.getElementById('post-result-summary-card');
+            if (testPhase !== 'post') {
+                card.classList.add('hidden');
+                return;
+            }
+
+            card.classList.remove('hidden');
+
+            const mainScore = bsrsAnswers.slice(0, 5).reduce((sum, v) => sum + (v || 0), 0);
+            const q6Score = bsrsAnswers[5] || 0;
+
+            document.getElementById('bsrs-result-score').innerText = mainScore;
+            document.getElementById('bsrs-q6-score').innerText = q6Score;
+
+            const bsrsBadge = document.getElementById('bsrs-result-badge');
+            const bsrsDesc = document.getElementById('bsrs-result-desc');
+
+            if (mainScore <= 5) {
+                bsrsBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+                bsrsBadge.innerText = "0–5 分：身心適應良好";
+                bsrsDesc.innerText = "經過 8 週運動後，你最近一週的情緒困擾程度很低，整體心理適應狀態相當穩定，請繼續保持規律作息與日常活動！";
+            } else if (mainScore <= 9) {
+                bsrsBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+                bsrsBadge.innerText = "6–9 分：輕度情緒困擾";
+                bsrsDesc.innerText = "近期仍有輕微的情緒壓力或睡眠波動，建議適度放鬆心情、與親友聊聊，並維持無壓力的溫和運動習慣。";
+            } else if (mainScore <= 14) {
+                bsrsBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800";
+                bsrsBadge.innerText = "10–14 分：中度情緒困擾（建議轉介）";
+                bsrsDesc.innerText = "建議轉介學校輔導室、心理諮商或專業資源的支持，讓有人能陪你一起分擔近期的壓力。";
+            } else {
+                bsrsBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
+                bsrsBadge.innerText = "15 分以上：重度情緒困擾（優先轉介）";
+                bsrsDesc.innerText = "你近期承受了相當高的心理困擾，強烈建議盡快轉介身心科醫師或專業輔導人員的協助。";
+            }
+
+            if (q6Score >= 2) {
+                bsrsDesc.innerText += "（※ 注意：附加自殺意念題達中等以上，請務必聯繫師長進行轉介或撥打 1925 安心專線。）";
+            }
+
+            const stressObj = exerciseStressLevels.find(s => s.value === exerciseStressValue) || exerciseStressLevels[0];
+            document.getElementById('stress-result-badge').innerText = stressObj.badge;
+            document.getElementById('stress-result-title').innerText = stressObj.title;
+            document.getElementById('stress-result-desc').innerText = stressObj.desc;
+
+            const reasonsEl = document.getElementById('stress-result-reasons');
+            if (selectedStressReasons.size > 0) {
+                reasonsEl.classList.remove('hidden');
+                reasonsEl.innerText = `壓力來源勾選：${Array.from(selectedStressReasons).join('、')}`;
+            } else {
+                reasonsEl.classList.add('hidden');
+            }
+        }
+
+        function animateScoreGauge(score) {
+            const scoreNum = document.getElementById('score-num');
+            const gauge = document.getElementById('score-gauge');
+            
+            const maxScore = 63;
+            const percentage = Math.min(score / maxScore, 1);
+            const circumference = 251.2;
+            const offset = circumference - (percentage * circumference);
+
+            gauge.style.strokeDashoffset = offset;
+
+            if (score <= 13) gauge.style.stroke = "#10b981";
+            else if (score <= 19) gauge.style.stroke = "#f59e0b";
+            else if (score <= 28) gauge.style.stroke = "#f97316";
+            else gauge.style.stroke = "#ef4444";
+
+            let current = 0;
+            const step = Math.max(1, Math.floor(score / 20));
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= score) {
+                    scoreNum.innerText = score;
+                    clearInterval(timer);
+                } else {
+                    scoreNum.innerText = current;
+                }
+            }, 30);
+        }
+
+        function evaluateDepressionLevel(score) {
+            const titleElem = document.getElementById('result-title');
+            const descElem = document.getElementById('result-desc');
+            const badgeElem = document.getElementById('score-badge');
+            const referralBox = document.getElementById('referral-alert-box');
+            const referralTitle = document.getElementById('referral-alert-title');
+            const referralDesc = document.getElementById('referral-alert-desc');
+
+            const directiveBanner = document.getElementById('action-directive-banner');
+            const directiveIcon = document.getElementById('action-directive-icon');
+            const directiveText = document.getElementById('action-directive-text');
+
+            const normalDailyCard = document.getElementById('normal-daily-card');
+            const exerciseCard = document.getElementById('exercise-prescription-card');
+            const exCardSubtitle = document.getElementById('ex-card-subtitle');
+            const exCardTitle = document.getElementById('ex-card-title');
+
+            const exStrategy = document.getElementById('ex-strategy');
+            const exFreq = document.getElementById('ex-freq');
+            const exDuration = document.getElementById('ex-duration');
+            const exIntensity = document.getElementById('ex-intensity');
+            const exPeriod = document.getElementById('ex-period');
+            const exAdvice = document.getElementById('ex-advice');
+
+            ['range-1', 'range-2', 'range-3', 'range-4'].forEach(id => {
+                document.getElementById(id).classList.add('opacity-30');
+            });
+
+            const suicideScore = answers[8] || 0;
+            const bsrsMainScore = testPhase === 'post' ? bsrsAnswers.slice(0, 5).reduce((s, v) => s + (v || 0), 0) : 0;
+            const bsrsQ6Score = testPhase === 'post' ? (bsrsAnswers[5] || 0) : 0;
+
+            if (score >= 20 || suicideScore > 0 || bsrsQ6Score >= 2 || bsrsMainScore >= 10) {
+                referralBox.classList.remove('hidden');
+                if (score >= 29 || suicideScore >= 2 || bsrsQ6Score >= 2 || bsrsMainScore >= 15) {
+                    referralTitle.innerText = "緊急關懷：已達重度憂鬱門檻，請立即進行專業醫療與輔導轉介";
+                    referralDesc.innerText = "你的評估分數已達「重度」區段（或有自傷意念），單靠自己承受或僅依賴運動並不足夠。請立即聯繫學校輔導室、家長、身心科醫師或撥打 1925 安心專線進行專業轉介與協助！";
+                } else {
+                    referralTitle.innerText = "中度憂鬱關懷：建議同步轉介學校輔導室或心理專業評估";
+                    referralDesc.innerText = "你的評估分數落在「中度憂鬱（20–28 分）」區段，除了執行 8 週運動處方外，強烈建議同步向學校輔導室、心理諮商師或身心科醫師進行專業轉介，獲得更完整的支持！";
+                }
+            } else {
+                referralBox.classList.add('hidden');
+            }
+
+            const levelKey = getLevelKey(score);
+            const config = prescriptionConfigs[levelKey];
+
+            if (levelKey === 'normal') {
+                document.getElementById('range-1').classList.remove('opacity-30');
+                normalDailyCard.classList.remove('hidden');
+                exerciseCard.classList.add('hidden');
+            } else {
+                normalDailyCard.classList.add('hidden');
+                exerciseCard.classList.remove('hidden');
+
+                if (levelKey === 'mild') {
+                    document.getElementById('range-2').classList.remove('opacity-30');
+                    exCardSubtitle.innerText = "輕度憂鬱核心處方 • 8 週運動干預";
+                    exCardTitle.innerText = "專屬青少年「運動能量解鎖處方」";
+                } else if (levelKey === 'moderate') {
+                    document.getElementById('range-3').classList.remove('opacity-30');
+                    exCardSubtitle.innerText = "中度憂鬱雙軌方案 • 8 週運動 ＋ 專業轉介";
+                    exCardTitle.innerText = "專屬青少年「運動能量解鎖處方」";
+                } else {
+                    document.getElementById('range-4').classList.remove('opacity-30');
+                    exCardSubtitle.innerText = "專業轉介優先 • 醫療陪伴下低門檻日常活動";
+                    exCardTitle.innerText = "無壓力日常輔助活動參考（請以專業轉介為主）";
+                }
+            }
+
+            badgeElem.className = config.badgeClass;
+            badgeElem.innerText = config.badgeText;
+            titleElem.innerText = config.title;
+            descElem.innerText = config.desc;
+
+            directiveBanner.className = config.directiveClass;
+            directiveIcon.className = config.directiveIcon;
+            directiveText.innerText = config.directiveText;
+
+            exStrategy.innerText = config.strategy;
+            exFreq.innerText = config.freq;
+            exDuration.innerText = config.duration;
+            exIntensity.innerText = config.intensity;
+            exPeriod.innerText = config.period;
+            exAdvice.innerText = config.advice;
+
+            renderExerciseCheckinBoard(score);
+            updateFilteredExercises();
+        }
+
+        function renderAnswerBreakdown() {
+            const container = document.getElementById('breakdown-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const score = answers[idx];
+                const selectedOpt = q.options.find(o => o.score === score);
+
+                const item = document.createElement('div');
+                item.className = 'flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-xs md:text-sm gap-2';
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-slate-200 font-bold flex items-center justify-center text-slate-700 text-xs">${q.id}</span>
+                        <span class="font-bold text-slate-800">${q.title}</span>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3">
+                        <span class="text-slate-600">${selectedOpt ? selectedOpt.text : '未回答'}</span>
+                        <span class="font-bold px-2 py-0.5 rounded-md ${score > 1 ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">+${score}分</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleAnswerBreakdown() {
+            const container = document.getElementById('breakdown-container');
+            const chevron = document.getElementById('breakdown-chevron');
+            container.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function resetAssessment() {
+            if (confirm("確定要返回首頁重新評估嗎？已儲存的 8 週運動打卡紀錄仍會保留在首頁喔。")) {
+                answers = new Array(questions.length).fill(null);
+                bsrsAnswers = new Array(bsrsQuestions.length).fill(null);
+                exerciseStressValue = null;
+                selectedStressReasons.clear();
+                currentQuestionIndex = 0;
+                selectedLimitations.clear();
+                renderExclusionCheckboxes();
+                document.getElementById('screen-result').classList.add('hidden');
+                document.getElementById('screen-post-extra').classList.add('hidden');
+                document.getElementById('screen-quiz').classList.add('hidden');
+                document.getElementById('screen-welcome').classList.remove('hidden');
+                checkSavedPretestRecord();
+                renderSingleQuestion();
+                updateListViewAnswers();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function copySummaryReport() {
+            const totalScore = answers.reduce((sum, val) => sum + (val || 0), 0);
+            const phaseLabel = testPhase === 'post' ? '8 週後測（運動後追蹤）' : '前測（初始評估）';
+
+            let levelStr = "";
+            let directiveStr = "";
+            if (totalScore <= 13) {
+                levelStr = "正常值（0–13分）";
+                directiveStr = "請保持現在的日常生活活動";
+            } else if (totalScore <= 19) {
+                levelStr = "輕度憂鬱（14–19分）";
+                directiveStr = "要規律運動（執行 8 週運動處方並於 8 週後追蹤）";
+            } else if (totalScore <= 28) {
+                levelStr = "中度憂鬱（20–28分）";
+                directiveStr = "要規律運動（8 週處方）＋ 建議專業輔導/醫療轉介";
+            } else {
+                levelStr = "重度憂鬱（29–63分）";
+                directiveStr = "優先進行專業醫療與輔導轉介（身心科／輔導室／1925）";
+            }
+
+            let exerciseSectionText = '';
+            if (totalScore <= 13) {
+                exerciseSectionText = `處置建議: 請保持現在的日常生活活動、規律作息與原本喜愛的休閒運動即可。\n`;
+            } else {
+                const recommendedItems = Array.from(document.querySelectorAll('#ex-type-list span'))
+                    .map(el => el.innerText.trim())
+                    .filter(Boolean)
+                    .join('；');
+
+                const excludedLabels = physicalLimitations
+                    .filter(lim => selectedLimitations.has(lim.id))
+                    .map(lim => lim.label);
+
+                const limitationLine = excludedLabels.length > 0
+                    ? `身體限制排除: ${excludedLabels.join('、')}\n`
+                    : `身體限制排除: 無\n`;
+
+                const doneCheckins = Object.keys(checkinData.logs || {}).length;
+                const totalCheckins = (checkinData.weeklyTarget || 3) * 8;
+
+                exerciseSectionText = `對應策略: ${document.getElementById('ex-strategy').innerText}\n` +
+                                      `8週運動打卡進度: 已完成 ${doneCheckins} / ${totalCheckins} 次\n` +
+                                      limitationLine +
+                                      `推薦活動項目: ${recommendedItems}\n` +
+                                      `頻率與時間: ${document.getElementById('ex-freq').innerText}，單次 ${document.getElementById('ex-duration').innerText}\n` +
+                                      `強度與週期: ${document.getElementById('ex-intensity').innerText}｜${document.getElementById('ex-period').innerText}\n`;
+            }
+
+            let extraLines = '';
+            if (testPhase === 'pre' && totalScore >= 14) {
+                const postTarget = formatDateSlash(addDays(new Date(), 56));
+                extraLines = `8週追蹤提醒: 建議依處方進行運動打卡 8 週，並於 ${postTarget} 進行後測（BDI＋心情溫度計＋運動壓力）\n`;
+            } else if (testPhase === 'post') {
+                const bsrsMain = bsrsAnswers.slice(0, 5).reduce((s, v) => s + (v || 0), 0);
+                const bsrsQ6 = bsrsAnswers[5] || 0;
+                const stressObj = exerciseStressLevels.find(s => s.value === exerciseStressValue);
+                const reasonsStr = selectedStressReasons.size > 0 ? `（原因：${Array.from(selectedStressReasons).join('、')}）` : '';
+
+                let compLine = '';
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const rec = JSON.parse(raw);
+                        const diff = rec.score - totalScore;
+                        const diffStr = diff > 0 ? `下降 ${diff} 分` : (diff === 0 ? '持平 0 分' : `上升 ${Math.abs(diff)} 分`);
+                        compLine = `前後測對比: 前測 (${rec.dateStr}) ${rec.score} 分 → 8週後測 ${totalScore} 分（${diffStr}）\n`;
+                    }
+                } catch (e) {}
+
+                extraLines = `--- 8 週後測專屬評估 ---\n` +
+                             compLine +
+                             `心情溫度計 (BSRS-5): ${bsrsMain} / 20 分（${document.getElementById('bsrs-result-badge').innerText}），附加自殺意念題 ${bsrsQ6} 分\n` +
+                             `運動時壓力感受: ${stressObj ? stressObj.badge : '未填寫'}${reasonsStr}\n`;
+            }
+
+            const reportText = `【青少年 BDI 貝克憂鬱量表與分級關懷追蹤報告】\n` +
+                               `施測階段: ${phaseLabel}\n` +
+                               `測驗日期: ${new Date().toLocaleDateString()}\n` +
+                               `BDI 總得分: ${totalScore} / 63 分 (${levelStr})\n` +
+                               `核心處置建議: ${directiveStr}\n` +
+                               extraLines +
+                               exerciseSectionText +
+                               `如需轉介或心理支持請洽學校輔導室或撥打安心專線 1925。`;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(reportText).then(() => {
+                    showToast("報告已成功複製到剪貼簿！", "fa-circle-check text-emerald-400");
+                }).catch(() => {
+                    fallbackCopyText(reportText);
+                });
+            } else {
+                fallbackCopyText(reportText);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("報告已成功複製到剪貼簿！", "fa-circle-check text-emerald-400");
+            } catch (err) {
+                showToast("複製失敗，請手動選取文字複製。", "fa-circle-exclamation text-amber-400");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Initialize Page on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            selectTestPhase('pre');
+            renderListQuestions();
+            renderExclusionCheckboxes();
+            checkSavedPretestRecord();
+        });
+    </script>
+</body>
+</html>
